@@ -1,75 +1,166 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>RS AURIX</title>
+<meta name="claude:search" content="Website of RS AURIX, an online learning platform for maths and competitive exams, laid out like a large coaching portal. It has sliding banners, course categories, study resources, the student app, a parent login, common questions and a call back form. Navy and gold on cream, like the RS AURIX app.">
 <meta name="description" content="Live maths classes, lectures, tests and doubt solving with Rahul Sir, in the RS AURIX app. Class 9 to 12, JEE and competitive exams.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1D4A">
 <link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"></head><body>
-<div id="top"></div><header><div class="wrap"><a class="home" href="#top"><img src="logo.webp" alt="" width="48" height="48">RS AURIX</a>
-<nav aria-label="Main"><a class="opt" href="#courses">Courses</a><a class="opt" href="#app">The app</a><a class="opt" href="#parents">Parents</a><a href="#contact">Contact</a></nav></div></header>
 <style>
-.hero{overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:center;padding-block:24px 0}
-.hero p{font-size:20px;color:var(--soft);margin:20px 0 28px;max-width:34ch}
-.acts{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.acts a:not(.btn){font-weight:600;min-height:44px;display:inline-flex;align-items:center}
-.pic{position:relative;height:clamp(430px,52vw,600px)}
-.pic svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.phone{border:8px solid #050A1B;border-radius:38px;overflow:hidden;background:#0A1022;box-shadow:0 0 0 1px #3A4668,18px 22px 0 #0812302b}
-.pic .phone{position:absolute;left:50%;top:11%;width:min(270px,62%);transform:translateX(-50%)}
-@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.pic{height:470px;margin-top:12px}}
+.menu{width:46px;height:46px;border:0;background:none;padding:10px;margin-left:-10px}.menu svg{display:block}
+#side{margin:0;height:100dvh;max-height:none;width:min(420px,100vw);max-width:none;border:0;padding:0;background:#fff;color:var(--ink)}
+#side[open]{display:flex;flex-direction:column;animation:in .22s ease-out}@keyframes in{from{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#side[open]{animation:none}}
+dialog::backdrop{background:#081230a6}
+.st{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line);font-weight:700;font-size:20px;flex:none}
+.sl{overflow-y:auto;flex:1}.sl a,.sl summary{display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:8px 22px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500;font-size:18px;cursor:pointer;list-style:none}
+.sl summary{font-weight:600}.sl summary::-webkit-details-marker{display:none}.sl summary svg{width:22px;transition:transform .2s}.sl [open] summary svg{transform:rotate(90deg)}
+.sl [open] summary{background:var(--sel)}.sl details a{min-height:50px;padding-left:40px;font-size:17px;background:var(--bg)}
+.sb{padding:14px 20px max(18px,env(safe-area-inset-bottom));flex:none}.sb .btn{width:100%}
+.x{width:46px;height:46px;border:0;border-radius:50%;background:var(--sel);font-size:24px;line-height:1;display:block;margin-left:auto}
+@media(max-width:999px){header nav{display:none}}
+@media(max-width:400px){header .home{font-size:18px;gap:8px}header .btn{padding-inline:14px}}
 </style>
-<section class="hero"><div class="wrap"><div>
-<h1>Maths, taught live by Rahul Sir</h1>
-<p>Live classes, recorded lectures, tests and doubts, all in one app on your phone.</p>
-<div class="acts"><a class="btn" href="#contact">Join RS AURIX</a><a href="#app">See the app</a></div></div>
-<div class="pic"><svg viewBox="0 0 560 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs><linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1C3C86"/><stop offset="1" stop-color="#0B1D4A"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F0C463"/><stop offset="1" stop-color="#C98C1C"/></linearGradient></defs>
-<path d="M280 10 610 620H-50Z" fill="#EEF1F8"/><path d="M280 10-50 620H36L281 160 372 330 420 270Z" fill="url(#n)"/>
-<path d="M438 262 632 620H470L520 560Z" fill="url(#g)"/><path d="M438 262 520 560 380 620H470L632 620Z" fill="#A9730F" opacity=".55"/>
-<circle cx="280" cy="420" r="196" fill="none" stroke="#D9A02E" stroke-width="2"/><path d="M-60 224H640" stroke="#D9A02E" stroke-width="2"/></svg>
-<div class="phone"><img src="app-home.webp" width="360" height="800" alt="Home screen of the RS AURIX app with a live poll and a live class"></div></div></div></section>
+<header><div class="wrap"><button class="menu" id="mb" aria-label="Open menu"><svg viewBox="0 0 26 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 5h22M2 13h22M2 21h22"/></svg></button>
+<a class="home" href="#top"><img src="logo.webp" alt="" width="48" height="48">RS AURIX</a>
+<nav aria-label="Main"><a href="#courses">Courses</a><a href="#study">Study resources</a><a href="#app">The app</a><a href="#parents">Parents</a><a href="#faq">Questions</a></nav>
+<a class="btn" href="#app">Get the app</a></div></header>
+<dialog id="side" aria-label="Menu"><div class="st"><img src="logo.webp" alt="" width="50" height="50">RS AURIX<button class="x" data-x aria-label="Close menu">&times;</button></div>
+<div class="sl"><details><summary>All courses<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></summary><a href="#join" data-c="Class 9">Class 9</a><a href="#join" data-c="Class 10">Class 10</a><a href="#join" data-c="Class 11">Class 11</a><a href="#join" data-c="Class 12">Class 12</a><a href="#join" data-c="Dropper">Dropper</a><a href="#join" data-c="Defence">Defence</a><a href="#join" data-c="Teaching">Teaching</a><a href="#join" data-c="Govt Job">Govt Job</a></details>
+<a href="#tests">Test series</a><a href="#study">Study resources</a><a href="#app">RS AURIX app</a><a href="#parents">Parent login</a><a href="#faq">Common questions</a><a href="#join">Contact us</a></div>
+<div class="sb"><a class="btn" href="https://rsaurix.live/RS-AURIX-Student.apk">Download the app</a></div></dialog>
 
 <style>
-.courses{background:var(--navy);color:#fff}.courses .wrap{padding-block:64px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-top:32px}
-.two h3{font-size:24px;color:#F2CD7E}.two ul{list-style:none;padding:0;margin-top:8px}
-.two li{border-top:1px solid #34498A;padding:14px 0;display:flex;flex-wrap:wrap;gap:0 16px;justify-content:space-between}.two li b{font-weight:600;font-size:19px}.two li span{color:#C5D0EE}
-@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr);gap:28px}}
+.ban{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--navy)}.ban::-webkit-scrollbar{display:none}
+.ban article{flex:0 0 100%;scroll-snap-align:start;background:var(--navy);color:#fff;overflow:hidden}
+.ban article.g{background:var(--gold);color:#17120A}.ban article.d{background:var(--deep)}
+.ban .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);height:clamp(250px,34vw,390px);gap:12px}
+.ban .t{align-self:center}.ban h2{font-size:clamp(25px,4.6vw,50px)}.ban p{font-size:clamp(15px,1.9vw,20px);margin:8px 0 16px}
+.ban .btn{min-height:46px;padding:8px 20px}.ban .pic{position:relative}.ban .pic svg{position:absolute;width:150%;height:112%;right:-34%;top:-6%}
+.ban .pic img{position:absolute;top:12%;left:50%;width:min(230px,96%);transform:translateX(-50%) rotate(5deg);border:6px solid #050A1B;border-radius:28px}
+.dots{display:flex;justify-content:center;padding-top:8px}.dots button{width:44px;height:36px;border:0;background:none;padding:0}.dots button::after{content:"";display:block;margin:auto;width:10px;height:10px;border-radius:5px;background:#CDBF98}.dots [aria-current=true]::after{width:28px;background:var(--navy)}
 </style>
-<section class="courses" id="courses"><div class="wrap"><h2>Choose what you are preparing for</h2><div class="two">
-<div><h3>Academic</h3><ul><li><b>Class 9</b><span>Foundation</span></li><li><b>Class 10</b><span>Boards</span></li><li><b>Class 11</b><span>JEE maths</span></li><li><b>Class 12</b><span>Boards and JEE maths</span></li><li><b>Dropper</b><span>Full JEE maths syllabus</span></li></ul></div>
-<div><h3>Competitive</h3><ul><li><b>Defence</b><span>Maths and aptitude</span></li><li><b>Teaching</b><span>Teaching exams</span></li><li><b>Govt Job</b><span>Aptitude</span></li></ul></div></div></div></section>
+<main id="top"><section aria-label="Highlights"><div class="ban" id="ban" tabindex="0">
+<article><div class="wrap"><div class="t"><h2>Live maths with Rahul Sir</h2><p>Class 9 to Dropper. Free to join right now.</p><a class="btn gold" href="#app">Get the app</a></div>
+<div class="pic"><svg viewBox="0 0 400 300" fill="none" stroke-width="3" aria-hidden="true"><circle cx="210" cy="160" r="96" stroke="#E2B04A"/><path d="M40 256H390M210 160 278 92M278 92 390 204M278 92 166-20" stroke="#fff" opacity=".85"/><path d="m264 106 14 14 14-14" stroke="#E2B04A"/><circle cx="210" cy="160" r="6" fill="#E2B04A"/><circle cx="278" cy="92" r="6" fill="#fff"/><g fill="#fff" stroke="none" font-family="Outfit" font-size="22"><text x="188" y="190">O</text><text x="288" y="82">P</text><text x="222" y="120">r</text><text x="24" y="244" fill="#E2B04A" font-size="19">x² + y² = r²</text></g></svg></div></div></article>
+<article class="g"><div class="wrap"><div class="t"><h2>Test today, rank today</h2><p>JEE style marking with every solution. Sample shown.</p><a class="btn" href="#tests">See the test series</a></div><div class="pic"><img src="app-result.webp" width="360" height="732" alt="Sample test result with rank list"></div></div></article>
+<article class="d"><div class="wrap"><div class="t"><h2>A login for parents too</h2><p>Classes, marks and fees of your own child. Sample shown.</p><a class="btn gold" href="#parents">For parents</a></div><div class="pic"><img src="app-report.webp" width="360" height="800" alt="Sample report in the parent login"></div></div></article>
+</div><div class="dots" id="dots"></div></section>
 
 <style>
-.app .wrap{padding-block:72px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
-.app .phone{width:min(280px,100%);margin:auto}.app small{display:block;text-align:center;color:var(--soft);font-size:14px;margin-top:26px}
-.steps{list-style:none;padding:0;margin-top:26px}.steps li{padding:18px 0;border-top:1px solid var(--line)}.steps p{color:var(--soft);max-width:56ch;margin-top:4px}
-@media(max-width:760px){.app .wrap{grid-template-columns:minmax(0,1fr);padding-block:56px}.app figure{order:2}}
+.hero{text-align:center;padding-block:32px 48px}.hero p{font-size:clamp(17px,2.2vw,21px);color:var(--soft);margin:14px auto 26px;max-width:44ch}.hero .nt{font-size:16px;margin:12px auto 0}.nt a{font-weight:600}.hero .btn{width:min(340px,100%);min-height:58px;font-size:19px}
+.feat{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:22px;margin-top:44px}
+.feat li{padding:26px 14px}.feat li+li{border-left:1px solid var(--line)}.feat b{display:block;font-size:19px;margin-top:10px}.feat span{color:var(--soft);font-size:15.5px;line-height:1.4;display:block}
+.ic{width:46px;height:46px;fill:none;stroke:var(--navy);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ic .f{fill:var(--gold)}.feat .ic{margin:auto;display:block}
+@media(max-width:760px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.feat li:nth-child(3){border-left:0}.feat li:nth-child(n+3){border-top:1px solid var(--line)}}
 </style>
-<section class="app" id="app"><div class="wrap"><figure><div class="phone"><img src="app-result.webp" width="360" height="732" loading="lazy" alt="Test result screen with marks, rank list and solutions"></div><small>Names and marks shown are samples</small></figure>
-<div><h2>One chapter, from class to rank</h2><ol class="steps">
-<li><h3>Attend the class live</h3><p>The app reminds you 15 minutes before. Vote in the live poll while Rahul Sir teaches.</p></li>
-<li><h3>Watch it again</h3><p>Recorded lectures, notes, practice sheets and formulas sit under the same chapter.</p></li>
-<li><h3>Take the test</h3><p>Timed tests with JEE style marking. See your marks, your rank and every solution.</p></li>
-<li><h3>Fix your mistakes</h3><p>Wrong questions are kept for practice. Send a doubt with a photo and get the answer in the app.</p></li></ol></div></div></section>
+<section class="hero"><div class="wrap"><h1>Learn maths live, practise it daily</h1><p>Classes, recorded lectures, tests and doubts with Rahul Sir, all inside one app.</p><a class="btn" href="https://rsaurix.live/RS-AURIX-Student.apk">Download the app</a><p class="nt">For Android phones, 0.8 MB, free. <a href="#install">How to install</a></p>
+<ul class="feat">
+<li><svg class="ic" viewBox="0 0 48 48"><rect class="f" x="4" y="12" width="28" height="24" rx="5"/><path d="m32 21 12-7v20l-12-7"/></svg><b>Live classes</b><span>With a poll during class</span></li>
+<li><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M10 5h28v38H10z"/><path d="m16 17 3 3 5-6M28 17h5M16 31l3 3 5-6M28 31h5"/></svg><b>Tests</b><span>Marks, rank and solutions</span></li>
+<li><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M5 8h38v26H22l-10 9v-9H5z"/><path d="M19 17a5 5 0 1 1 6 5v2M25 29v.1"/></svg><b>Doubts</b><span>Send a photo, get the answer</span></li>
+<li><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M24 12C18 7 10 7 4 9v30c6-2 14-2 20 3 6-5 14-5 20-3V9c-6-2-14-2-20 3z"/><path d="M24 12v30"/></svg><b>Notes and sheets</b><span>Under every chapter</span></li></ul></div></section>
 
 <style>
-.par{background:var(--pale)}.par .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(32px,6vw,80px);align-items:end}
-.par .txt{padding-block:64px}.par p{max-width:52ch;margin-top:16px;font-size:18px}.par ul{margin-top:18px;padding-left:20px;font-size:18px}.par li{margin-block:6px}
-.par figure{align-self:end;height:470px;overflow:hidden;padding-top:36px}
-@media(max-width:760px){.par .wrap{grid-template-columns:minmax(0,1fr);gap:0}.par .txt{padding-bottom:8px}.par figure{height:420px;width:min(280px,100%);margin:auto}}
+.sec{padding-block:clamp(48px,7vw,80px)}.white{background:#fff}.head{text-align:center;max-width:640px;margin:0 auto 32px}.head p{color:var(--soft);margin-top:10px;font-size:18px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cat{position:relative;overflow:hidden;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:24px 108px 18px 24px;display:flex;flex-direction:column}
+.cat::after{content:"";position:absolute;right:-90px;top:50%;width:190px;height:260px;border-radius:50%;background:var(--sel);transform:translateY(-50%)}
+.cat .ic{position:absolute;right:22px;top:calc(50% - 26px);width:52px;height:52px;z-index:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px;padding:0;list-style:none}.chips li{border:1px solid #C9BE9F;border-radius:22px;padding:6px 15px;background:#fff;font-size:16px}
+.cat a{margin-top:auto;min-height:48px;display:inline-flex;align-items:center;gap:12px;font-weight:600;text-decoration:none}.cat a::after{content:"→";width:44px;height:36px;border-radius:18px;background:var(--navy);color:#fff;display:grid;place-items:center}
+@media(max-width:760px){.cats{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="par" id="parents"><div class="wrap"><div class="txt"><h2>Parents see the real picture</h2>
-<p>Ask RS AURIX for your parent code and open the same app with it. You see only your own child.</p>
-<ul><li>Live classes joined and lectures opened</li><li>Marks in every test</li><li>Chapters that need more practice</li><li>Fees paid and the next date</li></ul><p style="font-size:14px">The report shown is a sample</p></div>
-<figure><div class="phone"><img src="app-report.webp" width="360" height="800" loading="lazy" alt="Report screen in the parent login with test marks"></div></figure></div></section>
+<section class="sec white" id="courses"><div class="wrap"><div class="head"><h2>Choose your exam</h2><p>Pick what you are preparing for and we will tell you about the batch.</p></div><div class="cats">
+<article class="cat"><h3>School maths</h3><ul class="chips"><li>Class 9</li><li>Class 10</li></ul><a href="#join" data-c="Class 10">Ask about this</a><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M10 20a14 14 0 0 1 28 0v23H10z"/><path d="M18 7V4h12v3M16 29h16v8H16zM18 20h12"/></svg></article>
+<article class="cat"><h3>JEE maths</h3><ul class="chips"><li>Class 11</li><li>Class 12</li><li>Dropper</li></ul><a href="#join" data-c="Class 12">Ask about this</a><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M6 42 24 7l18 35z"/><path d="M24 7v35M15 25h18"/></svg></article>
+<article class="cat"><h3>Defence and teaching exams</h3><ul class="chips"><li>Defence</li><li>Teaching</li></ul><a href="#join" data-c="Defence">Ask about this</a><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M24 4 41 10v13c0 11-8 18-17 21C15 41 7 34 7 23V10z"/><path d="m16 23 6 6 11-12"/></svg></article>
+<article class="cat"><h3>Govt job exams</h3><ul class="chips"><li>Maths</li><li>Aptitude</li></ul><a href="#join" data-c="Govt Job">Ask about this</a><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M4 18 24 6l20 12z"/><path d="M10 18v18M19 18v18M29 18v18M38 18v18M5 42h38"/></svg></article></div></div></section>
 
 <style>
-.join{background:var(--deep);color:#fff}.join .wrap{padding-block:72px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
-.join ol{padding-left:22px;margin-top:20px}.join li{margin-block:10px;padding-left:6px}.join li::marker{color:#F2CD7E;font-weight:700}
-.join .to{font-size:clamp(18px,2.4vw,24px);font-weight:600;overflow-wrap:anywhere;margin:14px 0 22px}.join .box p:first-child{color:#C9D1E6}
-@media(max-width:760px){.join .wrap{grid-template-columns:minmax(0,1fr);padding-block:56px}}
-footer{border-top:1px solid #26304D}
+.nums{background:var(--navy);color:#fff}.nums .head p{color:#C3CBDD}.nums dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.nums dl div{display:flex;flex-direction:column-reverse;justify-content:center;text-align:center;background:#16295C;border-radius:18px;padding:30px 12px}.nums dl div:nth-child(3n+1){background:var(--gold);color:#17120A}
+.nums dd{font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1.1}.nums dt{font-size:16px;line-height:1.35;margin-top:6px}
+@media(max-width:760px){.nums dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<section class="join" id="contact"><div class="wrap"><div><h2>Start this week</h2><ol><li>Write to us with your name, class and mobile number.</li><li>We send you the student app for Android.</li><li>Sign up, choose your course and join the next live class.</li></ol></div>
-<div class="box"><p>Email RS AURIX</p><p class="to">mr_rahulsir@rsaurix.live</p><a class="btn gold" href="mailto:mr_rahulsir@rsaurix.live?subject=I%20want%20to%20join%20RS%20AURIX">Write an email</a></div></div></section>
-<footer><div class="wrap"><b>RS AURIX</b><a href="index.html">Home</a><a href="privacy.html">Privacy policy</a><a href="delete-account.html">Delete my account</a></div></footer>
-</body></html>
+<section class="sec nums"><div class="wrap"><div class="head"><h2>What you get when you join</h2><p>One sign up opens everything for your course.</p></div><dl>
+<div><dt>to join right now</dt><dd>₹0</dd></div><div><dt>courses, school to govt job</dt><dd>8</dd></div><div><dt>reminder before a live class</dt><dd>15 min</dd></div><div><dt>app for student and parent</dt><dd>1</dd></div></dl></div></section>
+
+<style>
+.res{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.res li{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;align-items:start}.res p{color:var(--soft);line-height:1.4;margin-top:3px}
+@media(max-width:900px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.res{grid-template-columns:minmax(0,1fr);gap:12px}}
+</style>
+<section class="sec" id="study"><div class="wrap"><div class="head"><h2>Study resources</h2><p>Everything for a chapter sits in one place in the app.</p></div><ul class="res">
+<li><svg class="ic" viewBox="0 0 48 48"><circle class="f" cx="24" cy="24" r="19"/><path d="m20 16 13 8-13 8z"/></svg><div><h3>Recorded lectures</h3><p>Missed the class? Watch it again.</p></div></li>
+<li><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M11 4h20l8 8v32H11z"/><path d="M18 20h14M18 28h14M18 36h8"/></svg><div><h3>Practice sheets</h3><p>Questions for each chapter.</p></div></li>
+<li><svg class="ic" viewBox="0 0 48 48"><rect class="f" x="5" y="8" width="38" height="32" rx="5"/><path d="M30 17H17l7 7-7 7h13"/></svg><div><h3>Formulas</h3><p>Quick revision before a test.</p></div></li>
+<li><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M4 10h14l4 5h22v26H4z"/><path d="M15 28h18"/></svg><div><h3>Previous year questions</h3><p>Practise what exams have asked.</p></div></li>
+<li><svg class="ic" viewBox="0 0 48 48"><rect x="13" y="5" width="30" height="24" rx="4"/><rect class="f" x="5" y="15" width="30" height="26" rx="4"/><path d="M14 28h12"/></svg><div><h3>Flashcards</h3><p>Revise a chapter in minutes.</p></div></li>
+<li><svg class="ic" viewBox="0 0 48 48"><path class="f" d="M40 24a16 16 0 1 1-5-11.600"/><path d="M36 4v9h-9M18 24l5 5 9-10"/></svg><div><h3>My mistakes</h3><p>Wrong questions return for practice.</p></div></li></ul></div></section>
+
+<style>
+.how{list-style:none;padding:0;counter-reset:a;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:36px}.how li{counter-increment:a;border-top:3px solid var(--gold);padding-top:14px}.how li::before{content:counter(a);font-size:30px;font-weight:700;line-height:1}.how b{display:block;font-size:19px;margin-top:4px}.how p{color:var(--soft);line-height:1.4}
+#install{margin-top:44px;font-size:clamp(23px,3vw,30px)}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:22px}.how li{display:grid;grid-template-columns:40px minmax(0,1fr)}.how p,.how b{grid-column:2}.how li::before{grid-row:1/3}.how b{margin:0}}
+.show{border-radius:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;padding:0 clamp(22px,5vw,64px);overflow:hidden}
+.show .txt{padding-block:clamp(32px,5vw,64px);align-self:center}.show ul{list-style:none;padding:0;margin:22px 0 26px}.show li{position:relative;padding:8px 0 8px 42px;font-size:18px}
+.show li::before{content:"✓";position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700}
+.show figure{height:470px;padding-top:40px;align-self:end;overflow:hidden}.show img{width:270px;margin:auto;border:8px solid #050A1B;border-radius:38px}.show small{display:block;margin-top:14px;font-size:14px}
+#tests{padding-top:0}#tests .show{background:var(--gold)}#app .show{background:var(--sel)}#parents .show{background:var(--navy);color:#fff}#parents li::before{background:var(--gold);color:#17120A}
+#parents{padding-top:0}
+@media(max-width:760px){.show{grid-template-columns:minmax(0,1fr);gap:0}.show .txt{padding-bottom:0}.show figure{height:400px}.show .btn{width:100%}}
+</style>
+<section class="sec white" id="app"><div class="wrap"><div class="show"><div class="txt"><h2>Your whole class in the RS AURIX app</h2><ul><li>Live and recorded classes</li><li>Timed tests with a rank list</li><li>Reports that show weak chapters</li></ul><a class="btn" href="https://rsaurix.live/RS-AURIX-Student.apk">Download for Android</a><small>Version 5.1.2, 0.8 MB. Names shown on the screen are samples.</small></div><figure><img src="app-home.webp" width="360" height="800" loading="lazy" alt="Home screen of the RS AURIX app with a live poll and a live class"></figure></div>
+<h2 id="install">How to install</h2><ol class="how"><li><b>Download</b><p>Tap the download button above.</p></li><li><b>Open the file</b><p>Tap RS-AURIX-Student.apk in your Downloads.</p></li><li><b>Allow it</b><p>If the phone asks about apps from this source, allow it for your browser. You can turn it off again later.</p></li><li><b>Sign up</b><p>Fill in your name, course and mobile number.</p></li></ol></div></section>
+<section class="sec white" id="tests"><div class="wrap"><div class="show"><div class="txt"><h2>Test series with your rank</h2><ul><li>Timed tests with JEE style marking</li><li>Marks and rank list after the test</li><li>A solution for every question</li></ul><a class="btn" href="#join">Join the test series</a><small>The result shown is a sample.</small></div><figure><img src="app-result.webp" width="360" height="732" loading="lazy" alt="Test result screen with marks, rank list and solutions"></figure></div></div></section>
+<section class="sec white" id="parents"><div class="wrap"><div class="show"><div class="txt"><h2>Parents see the real picture</h2><ul><li>Classes joined and lectures opened</li><li>Marks in every test</li><li>Fees paid and the next date</li></ul><p>Ask us for your parent code and open the same app with it. You see only your own child.</p><small>The report shown is a sample.</small></div><figure><img src="app-report.webp" width="360" height="800" loading="lazy" alt="Report screen in the parent login with test marks"></figure></div></div></section>
+
+<style>
+.faq{max-width:800px;margin:auto}.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px}.faq summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:600;font-size:18px;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-size:26px;line-height:1;color:var(--goldt)}.faq [open] summary::after{content:"−"}.faq details p{padding:0 20px 18px;color:var(--soft)}
+</style>
+<section class="sec" id="faq"><div class="wrap"><div class="head"><h2>Common questions</h2></div><div class="faq">
+<details open><summary>How do I get the app?</summary><p>Download it from this website, install it and sign up with your mobile number. <a href="https://rsaurix.live/RS-AURIX-Student.apk">Download the app</a></p></details>
+<details><summary>Is there an app for iPhone?</summary><p>Not yet. The app works on Android phones for now.</p></details>
+<details><summary>What if I miss a live class?</summary><p>Open the chapter in the app and watch the recorded lecture.</p></details>
+<details><summary>How do I ask a doubt?</summary><p>Take a photo of the question and send it from the app. The answer comes in the app too.</p></details>
+<details><summary>Can my parents follow my progress?</summary><p>Yes. They use their own parent code and see your classes, test marks and fees.</p></details></div></div></section>
+
+<style>
+.join{background:var(--navy);color:#fff}.join .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,6vw,72px);align-items:center}
+.join .side p{color:#C3CBDD;font-size:18px;margin-top:14px}.join .side a{display:inline-block;font-size:clamp(17px,2.2vw,22px);font-weight:600;color:#fff;overflow-wrap:anywhere;padding-block:10px}
+form{background:#fff;color:var(--ink);border-radius:22px;padding:26px}label{display:block;font-weight:500;margin-bottom:14px}input,select{display:block;width:100%;min-height:50px;margin-top:5px;font:inherit;color:inherit;background:var(--bg);border:1px solid #A89B75;border-radius:12px;padding:8px 14px}form .btn{width:100%}#msg{margin-top:12px;overflow-wrap:anywhere}
+@media(max-width:760px){.join .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec join" id="join"><div class="wrap"><div class="side"><h2>Request a call back</h2><p>Fill in the form and your email app opens with the message ready. Press send there and we will call you.</p><p>Or write to us</p><a href="mailto:mr_rahulsir@rsaurix.live">mr_rahulsir@rsaurix.live</a></div>
+<form id="f"><label>Student name<input id="fn" autocomplete="name" required></label><label>Course<select id="fc"><option>Class 9</option><option>Class 10</option><option>Class 11</option><option selected>Class 12</option><option>Dropper</option><option>Defence</option><option>Teaching</option><option>Govt Job</option></select></label><label>Mobile number<input id="fm" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" title="10 digit mobile number" maxlength="10" required></label><button class="btn gold">Request a call back</button><p id="msg" role="status"></p></form></div></section></main>
+
+<style>
+footer .cols{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr));gap:28px;align-items:start;padding-block:52px 96px}
+.cols h3{color:#fff;font-size:18px;margin-bottom:6px}.cols a{display:flex;text-decoration:none}.cols a:hover{text-decoration:underline}.cols .me{display:flex;gap:14px;align-items:center;color:#fff;font-weight:700;font-size:21px;margin-bottom:12px}.cols>div:first-child p{max-width:34ch}
+@media(max-width:760px){footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}.cols>div:first-child{grid-column:1/-1}}
+#hb{position:fixed;right:16px;bottom:16px;width:62px;height:62px;border:2px solid #fff;border-radius:18px;background:var(--gold);padding:13px;z-index:4;box-shadow:0 4px 14px #08123055}#hb svg{display:block}
+#help{border:0;padding:20px 24px 30px;border-radius:26px 26px 0 0;width:min(520px,100%);max-width:none;margin:auto auto 0;background:#fff;color:var(--ink);text-align:center}#help p{color:var(--soft);margin:8px 0 20px}#help .btn{width:100%}#help .btn+.btn{margin-top:12px;background:#fff;color:var(--ink);border:1px solid #A89B75;font-size:16px;padding-inline:8px}
+</style>
+<footer><div class="wrap cols"><div><div class="me"><img src="logo.webp" alt="" width="56" height="56">RS AURIX</div><p>Online maths classes for school, JEE and competitive exams. Powered by The Way of JEE.</p></div>
+<div><h3>Courses</h3><a href="#join" data-c="Class 10">School maths</a><a href="#join" data-c="Class 12">JEE maths</a><a href="#join" data-c="Defence">Defence</a><a href="#join" data-c="Teaching">Teaching</a><a href="#join" data-c="Govt Job">Govt job</a></div>
+<div><h3>Learn</h3><a href="https://rsaurix.live/RS-AURIX-Student.apk">Download the app</a><a href="#tests">Test series</a><a href="#study">Study resources</a><a href="#app">The app</a><a href="#parents">Parent login</a><a href="#faq">Questions</a></div>
+<div><h3>Help</h3><a href="#join">Request a call back</a><a href="privacy.html">Privacy policy</a><a href="delete-account.html">Delete my account</a></div></div></footer>
+<button id="hb" aria-label="Get help"><svg viewBox="0 0 32 32" fill="none" stroke="#17120A" stroke-width="2.6" stroke-linecap="round"><path d="M5 20v-4a11 11 0 0 1 22 0v4M27 22c0 4-4 6-9 6"/><rect x="3" y="17" width="6" height="9" rx="2.500" fill="#17120A"/><rect x="23" y="17" width="6" height="9" rx="2.500" fill="#17120A"/></svg></button>
+<dialog id="help" aria-label="Help"><button class="x" data-x aria-label="Close help">&times;</button><h2>Have a question?</h2><p>Tell us your course and number. We will call you.</p><a class="btn" href="#join">Request a call back</a><a class="btn" href="mailto:mr_rahulsir@rsaurix.live">mr_rahulsir@rsaurix.live</a></dialog>
+<script>{
+const $=i=>document.getElementById(i),ban=$('ban'),n=ban.children.length,dots=$('dots');
+$('mb').onclick=()=>$('side').showModal();$('hb').onclick=()=>$('help').showModal();
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d||e.target.closest('a,[data-x]'))d.close()});
+dots.innerHTML=[...ban.children].map((a,i)=>`<button aria-label="Banner ${i+1}"></button>`).join('');
+let cur=0,held=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const go=i=>ban.scrollTo({left:(i+n)%n*ban.clientWidth,behavior:'smooth'}),mark=()=>{cur=Math.round(ban.scrollLeft/ban.clientWidth);[...dots.children].forEach((b,i)=>b.setAttribute('aria-current',i===cur))};
+[...dots.children].forEach((b,i)=>b.onclick=()=>{held=true;go(i)});ban.addEventListener('scroll',mark,{passive:true});
+for(const t of['pointerdown','touchstart','focusin'])ban.addEventListener(t,()=>held=true,{passive:true});
+ban.addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();held=true;go(cur+s)}});mark();
+setInterval(()=>{if(!held&&!document.hidden)go(cur+1)},5000);
+const F=['fn','fc','fm'],save=()=>{try{sessionStorage.setItem('rs-join',JSON.stringify(F.map(i=>$(i).value)))}catch{}};
+try{JSON.parse(sessionStorage.getItem('rs-join')||'[]').forEach((v,i)=>v&&($(F[i]).value=v))}catch{}
+$('f').addEventListener('input',save);
+for(const a of document.querySelectorAll('[data-c]'))a.addEventListener('click',()=>{$('fc').value=a.dataset.c;save()});
+$('f').addEventListener('submit',e=>{e.preventDefault();const b=`Name: ${$('fn').value}\nCourse: ${$('fc').value}\nMobile: ${$('fm').value}\n\nPlease call me back.`;
+$('msg').textContent='Press send in your email app. If it did not open, email these details to mr_rahulsir@rsaurix.live.';
+location.href='mailto:mr_rahulsir@rsaurix.live?subject='+encodeURIComponent('Call back: '+$('fc').value)+'&body='+encodeURIComponent(b)});
+}</script></body></html>
