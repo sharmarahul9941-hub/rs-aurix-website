@@ -23,11 +23,14 @@ dialog::backdrop{background:#081230a6}
 .sb{padding:14px 20px max(18px,env(safe-area-inset-bottom));flex:none}.sb .btn{width:100%}
 .x{width:46px;height:46px;border:0;border-radius:50%;background:var(--sel);font-size:24px;line-height:1;display:block;margin-left:auto}
 @media(max-width:999px){header nav{display:none}}
+.ytb{display:grid;place-items:center;width:48px;height:48px;flex:none}.ytb svg{width:40px}
+@media(max-width:430px){header .home span{display:none}}
 @media(max-width:400px){header .home{font-size:18px;gap:8px}header .btn{padding-inline:12px}header .wrap{gap:8px}}
 </style>
 <header><div class="wrap"><button class="menu" id="mb" aria-label="Open menu"><svg viewBox="0 0 26 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 5h22M2 13h22M2 21h22"/></svg></button>
-<a class="home" href="#top"><img src="rs-logo.webp" alt="" width="63" height="58">RS AURIX</a>
-<nav aria-label="Main"><a href="#courses">Courses</a><a href="#study">Study resources</a><a href="#app">The app</a><a href="#parents">Parents</a><a href="#faq">Questions</a></nav>
+<a class="home" href="#top" aria-label="RS AURIX"><img src="rs-logo.webp" alt="" width="63" height="58"><span>RS AURIX</span></a>
+<nav aria-label="Main"><a href="#courses">Courses</a><a href="#study">Study resources</a><a href="#app">The app</a><a href="#parents">Parents</a></nav>
+<a class="ytb" href="https://www.youtube.com/@rsaurix" aria-label="RS AURIX on YouTube" title="YouTube channel"><svg viewBox="0 0 40 28" aria-hidden="true"><rect width="40" height="28" rx="8" fill="#E01B1B"/><path d="M16 8v12l11-6z" fill="#fff"/></svg></a>
 <a class="btn" href="#app"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg>Get the app</a></div></header>
 <dialog id="side" aria-label="Menu"><div class="st"><img src="rs-logo.webp" alt="" width="61" height="56">RS AURIX<button class="x" data-x aria-label="Close menu">&times;</button></div>
 <div class="sl"><details><summary><svg class="i" aria-hidden="true"><use href="#i-cap"/></svg>All courses<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></summary><a href="#join" data-c="Class 9">Class 9</a><a href="#join" data-c="Class 10">Class 10</a><a href="#join" data-c="Class 11">Class 11</a><a href="#join" data-c="Class 12">Class 12</a><a href="#join" data-c="Dropper">Dropper</a><a href="#join" data-c="Defence">Defence</a><a href="#join" data-c="Teaching">Teaching</a><a href="#join" data-c="Govt Job">Govt Job</a></details>
