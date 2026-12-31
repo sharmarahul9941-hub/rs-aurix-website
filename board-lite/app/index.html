@@ -3695,24 +3695,33 @@ async function brgStart(){if(BRG.on)return;$('devget').style.display='none';brgS
 if(await brgAsk()==='denied')return brgSay(BRGNO);
  BRG.key=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.aurixUsbKey=BRG.key}catch(e){}
  brgSay('Opening the app. Tap Start webcam there. If Chrome then asks about apps on this device, tap Allow.');const my=++BRG.n;
+ try{localStorage.aurixUsbWait=Date.now()}catch(e){}
  location.href='intent://chrome?key='+BRG.key+'#Intent;scheme=aurixlite;package=com.rsaurix.boardlite;S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+'?noapp=1')+';end';
- const end=Date.now()+180000;await new Promise(z=>setTimeout(z,1500));
+ await new Promise(z=>setTimeout(z,1500));await brgWait(my)}
+async function brgWait(my){const end=Date.now()+180000;
  while(my===BRG.n&&!BRG.on&&Date.now()<end){if(!document.hidden){try{const j=await brgState(60000);if(my!==BRG.n)return;if(j.state==='live')return brgRun();if(j.state==='error')return brgSay(brgErr[j.err]||'The webcam did not start. Plug it in again and tap Wired camera.')}catch(e){if(my!==BRG.n)return;if(await brgAsk()==='denied')return brgSay(BRGNO)}}
   await new Promise(z=>setTimeout(z,600))}
  if(my===BRG.n&&!BRG.on)brgSay('The webcam did not connect. Tap Wired camera to try again.')}
 const BRGNO='Chrome is not allowed to reach the app. Tap the sign near the address of this page, open Permissions, allow Apps on device, then tap Wired camera.';
-function brgRun(){devStop();brgStop(true);const my=++BRG.n,cv=document.createElement('canvas'),x=cv.getContext('2d');let seq=0,bad=0,first=true,cnt=0,t0=performance.now(),still=Date.now();BRG.on=true;
+function brgRun(){devStop();brgStop(true);const my=++BRG.n,cv=document.createElement('canvas'),x=cv.getContext('2d');let seq=0,bad=0,first=true,cnt=0,t0=performance.now(),still=Date.now(),ask=null,tr=null;BRG.on=true;try{delete localStorage.aurixUsbWait}catch(e){}
  (async()=>{while(BRG.on&&my===BRG.n){
   if(document.hidden){try{if(Date.now()-still>30000){still=Date.now();await brgState(3000)}}catch(e){}await new Promise(z=>setTimeout(z,500));continue}
-  try{const q=await brgGet('/frame?after='+seq,4000);if(my!==BRG.n)return;
-   if(q.status===200){seq=+q.headers.get('X-Frame')||seq+1;const bm=await createImageBitmap(await q.blob());if(my!==BRG.n)return;if(cv.width!==bm.width||cv.height!==bm.height){cv.width=bm.width;cv.height=bm.height}x.drawImage(bm,0,0);bm.close();CAMX.fresh=true;bad=0;still=Date.now();cnt++;
-    if(first){first=false;BRG.cv=cv;RS.brg=1;if(!RS.show)RS.show='always';RS.cmin=false;rsSave();$('devsel').hidden=true;camSet(cv.captureStream(30),'brg')}
+  try{const q=await(ask||brgGet('/frame?after='+seq,4000));ask=null;if(my!==BRG.n)return;
+   if(q.status===200){const sq=+q.headers.get('X-Frame')||seq+1,b=await q.blob();seq=sq;if(my!==BRG.n)return;
+    /* the next picture is already on its way while this one is drawn; never more than one, so the video does not fall behind */
+    ask=brgGet('/frame?after='+seq,4000);ask.catch(()=>{});
+    const bm=await createImageBitmap(b);if(my!==BRG.n)return;if(cv.width!==bm.width||cv.height!==bm.height){cv.width=bm.width;cv.height=bm.height}x.drawImage(bm,0,0);bm.close();CAMX.fresh=true;bad=0;still=Date.now();cnt++;
+    if(first){first=false;BRG.cv=cv;RS.brg=1;if(!RS.show)RS.show='always';RS.cmin=false;rsSave();$('devsel').hidden=true;const st=cv.captureStream(0);tr=st.getVideoTracks()[0];camSet(st,'brg')}
+    if(tr&&tr.requestFrame&&$('camdlg').classList.contains('on'))tr.requestFrame();
     const d=performance.now()-t0;if(d>1000){brgSay('✓ USB webcam is on • '+cv.width+'×'+cv.height+' • '+Math.round(cnt*1000/d)+' fps');cnt=0;t0=performance.now()}
-    /* ask for the next picture only when this one had its time on the screen, so that a slow device keeps drawing */
+    /* let the screen draw this one first */
     await new Promise(z=>{const t=setTimeout(z,400);requestAnimationFrame(()=>{clearTimeout(t);z()})})}
    else if(q.status===204){if(Date.now()-still>3000){const j=await brgState(1500);if(j.state==='error'||j.state==='idle')return brgLost(brgErr[j.err]);still=Date.now()}}
    else return brgLost()}
-  catch(e){if(my!==BRG.n)return;if(++bad>5)return brgLost();await new Promise(z=>setTimeout(z,300))}}})()}
+  catch(e){ask=null;if(my!==BRG.n)return;if(++bad>8)return brgLost();await new Promise(z=>setTimeout(z,300))}}})()}
+/* the screen stays on while the webcam is on */
+let brgWl=null;async function brgWake(){try{if(BRG.on&&!document.hidden&&(!brgWl||brgWl.released))brgWl=await navigator.wakeLock.request('screen');if(!BRG.on&&brgWl){brgWl.release();brgWl=null}}catch(e){}}
+setInterval(()=>{if(BRG.on||brgWl)brgWake()},3000);
 function brgLost(t){brgStop(true);t=t||'The webcam stopped. Tap Wired camera to connect it again.';brgSay(t);toast('Webcam disconnected. See Webcam setup',3500)}
 /* Wired camera: allow first (names come only then), then look for the USB webcam and start it, or say what the browser does show */
 async function devWired(){const M=navigator.mediaDevices;if(!M||!M.getUserMedia)return devStart();const say=t=>{$('devst').textContent=t};
@@ -3727,7 +3736,9 @@ if(!APK){$('devp').hidden=false;$('devwired').onclick=()=>USBAPP?brgStart():devW
  if(!('filter'in CanvasRenderingContext2D.prototype))document.querySelector('#camtb [data-ct=adj]').style.display='none';
  $('devgo').onclick=()=>devStart($('devsel').hidden?undefined:$('devsel').value||undefined);$('devstop').onclick=()=>{if(RC.kind==='brg'){brgStop();$('devst').textContent='Webcam is off'}else devStop()};$('devsel').onchange=e=>devStart(e.target.value);
  if(/[?&]noapp=1/.test(location.search)){history.replaceState(null,'',location.pathname);if(USBAPP)setTimeout(()=>{camOpen();brgSay('A USB webcam in Chrome needs the newest AURIX Board Lite app on this device. Install it, then tap Wired camera.');$('devget').style.display='inline-flex'},900)}
- if(USBAPP&&RS.brg&&RS.show==='always')setTimeout(()=>{if(!RC.st)brgQuiet()},1500);
+ /* Chrome threw this page out of memory while the app was open: pick up where it was */
+ if(USBAPP&&BRG.key&&Date.now()-(+localStorage.aurixUsbWait||0)<180000&&!/[?&]noapp=1/.test(location.search))setTimeout(()=>{if(BRG.on||RC.st)return;camOpen();brgSay('Connecting to the webcam… If Chrome asks about apps on this device, tap Allow.');brgWait(++BRG.n)},900);
+ else if(USBAPP&&RS.brg&&RS.show==='always')setTimeout(()=>{if(!RC.st)brgQuiet()},1500);
  /* a webcam that is plugged in while the camera is on takes over */
  navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',async()=>{const old=new Set(DEV.list.map(d=>d.label)),had=DEV.list.length,t=devNow(),L=await devList();if(t){const c=L.find(d=>d.label===t.label);if(c)$('devsel').value=c.deviceId}
   const add=had&&L.find(d=>devKind(d)==='usb'&&!old.has(d.label));if(add&&devNow()&&await devStart(add.deviceId))toast('Webcam connected',2500)});
