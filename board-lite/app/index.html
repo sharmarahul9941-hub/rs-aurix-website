@@ -3419,7 +3419,9 @@ function brgRun(){devStop();brgStop(true);const my=++BRG.n,cv=document.createEle
   try{const q=await brgGet('/frame?after='+seq,4000);if(my!==BRG.n)return;
    if(q.status===200){seq=+q.headers.get('X-Frame')||seq+1;const bm=await createImageBitmap(await q.blob());if(my!==BRG.n)return;if(cv.width!==bm.width||cv.height!==bm.height){cv.width=bm.width;cv.height=bm.height}x.drawImage(bm,0,0);bm.close();CAMX.fresh=true;bad=0;still=Date.now();cnt++;
     if(first){first=false;BRG.cv=cv;RS.brg=1;if(!RS.show)RS.show='always';RS.cmin=false;rsSave();$('devsel').hidden=true;camSet(cv.captureStream(30),'brg')}
-    const d=performance.now()-t0;if(d>1000){brgSay('✓ USB webcam is on • '+cv.width+'×'+cv.height+' • '+Math.round(cnt*1000/d)+' fps');cnt=0;t0=performance.now()}}
+    const d=performance.now()-t0;if(d>1000){brgSay('✓ USB webcam is on • '+cv.width+'×'+cv.height+' • '+Math.round(cnt*1000/d)+' fps');cnt=0;t0=performance.now()}
+    /* ask for the next picture only when this one had its time on the screen, so that a slow device keeps drawing */
+    await new Promise(z=>{const t=setTimeout(z,400);requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(t);z()}))})}
    else if(q.status===204){if(Date.now()-still>3000){const j=await brgState(1500);if(j.state==='error'||j.state==='idle')return brgLost(brgErr[j.err]);still=Date.now()}}
    else return brgLost()}
   catch(e){if(my!==BRG.n)return;if(++bad>5)return brgLost();await new Promise(z=>setTimeout(z,300))}}})()}
