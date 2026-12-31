@@ -25,13 +25,17 @@ dialog::backdrop{background:#081230a6}
 @media(max-width:999px){header nav{display:none}}
 #note{background:var(--gold);color:#17120A;text-align:center;font-weight:600;padding:9px 16px;line-height:1.35}#note a{text-decoration:none;overflow-wrap:anywhere}#note a[href]{text-decoration:underline}[hidden]{display:none!important}
 .ytb{display:grid;place-items:center;width:48px;height:48px;flex:none}.ytb svg{width:40px}
-@media(max-width:430px){header .home span{display:none}}
+header .bln img,header .blm img{width:36px;height:36px;flex:none}header nav a{white-space:nowrap}header .bln{display:inline-flex;align-items:center;gap:8px}@media(min-width:1000px) and (max-width:1120px){header .home span{display:none}}@media(min-width:1000px){.blm{display:none}}
+@media(max-width:999px){.blm+.ytb{margin-left:-8px}}
+@media(max-width:480px){header .home span{display:none}}
+@media(max-width:360px){.ytb{width:44px}header .home img{width:50px;height:auto}}
 @media(max-width:400px){header .home{font-size:18px;gap:8px}header .btn{padding-inline:12px}header .wrap{gap:8px}}
 </style>
 <div id="note" hidden><a></a></div>
 <header><div class="wrap"><button class="menu" id="mb" aria-label="Open menu"><svg viewBox="0 0 26 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 5h22M2 13h22M2 21h22"/></svg></button>
 <a class="home" href="https://rsaurix.live/" aria-label="RS AURIX home"><img src="rs-logo.webp" alt="" width="63" height="58"><span>RS AURIX</span></a>
-<nav aria-label="Main"><a href="#courses">Courses</a><a href="#study">Study resources</a><a href="#app">The app</a><a href="#parents">Parents</a></nav>
+<nav aria-label="Main"><a href="#courses">Courses</a><a href="#study">Study resources</a><a class="bln" href="https://rsaurix.live/board-lite/"><img src="board-lite/icon-s.webp" alt="" width="36" height="36">Board Lite</a><a href="#parents">Parents</a></nav>
+<a class="ytb blm" href="https://rsaurix.live/board-lite/" aria-label="AURIX Board Lite" title="AURIX Board Lite"><img src="board-lite/icon-s.webp" alt="" width="36" height="36"></a>
 <a class="ytb" href="https://www.youtube.com/@rsaurix" aria-label="RS AURIX on YouTube" title="YouTube channel"><svg viewBox="0 0 40 28" aria-hidden="true"><rect width="40" height="28" rx="8" fill="#E01B1B"/><path d="M16 8v12l11-6z" fill="#fff"/></svg></a>
 <a class="btn" href="#app"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg>Get the app</a></div></header>
 <dialog id="side" aria-label="Menu"><div class="st"><a class="lg" href="https://rsaurix.live/"><img src="rs-logo.webp" alt="" width="61" height="56">RS AURIX</a><button class="x" data-x aria-label="Close menu">&times;</button></div>
