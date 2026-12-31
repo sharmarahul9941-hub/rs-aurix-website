@@ -9,3 +9,7 @@ Open `videos.txt`, tap the pencil, change the lines, then Commit changes. One vi
     YouTube link | Title | Length
 
 The website updates in 1 to 10 minutes.
+
+## Changing the website from the phone
+
+In the Teacher app open More, then Website. What is saved there is kept in Firebase and `web.js` puts it into the page. The text in `index.html` is the original, shown when nothing is changed or Firebase cannot be reached. Videos set in the app are used instead of `videos.txt`.
