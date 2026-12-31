@@ -1867,7 +1867,7 @@ const MI={
 const doc=(lbl,col)=>`<svg viewBox="0 0 48 48"><path d="M10 3h20l9 9v33H10z" fill="#fff" stroke="#888" stroke-width="1.5"/><path d="M30 3v9h9" fill="#e6e6e6" stroke="#888" stroke-width="1.5"/><rect x="4" y="22" width="34" height="14" rx="2" fill="${col}"/><text x="21" y="33" font-size="10" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#fff">${lbl}</text></svg>`;
 const MSUB={
  file:[['new','New','<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="3" fill="#fff" stroke="#999"/><rect x="6" y="8" width="36" height="7" fill="#444"/><text x="24" y="33" font-size="12" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#333">NEW</text></svg>'],['open','Open','<svg viewBox="0 0 48 48"><path d="M5 14h14l3 3h20v24H5z" fill="#3b3b3b"/><path d="M9 22h35l-5 19H5z" fill="#fff" stroke="#999"/><path d="M28 3l10 8h-5v8h-10v-8h-5z" fill="#1e88e5"/></svg>'],['backups','Backups','<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#fff" stroke="#333" stroke-width="3"/><path d="M24 14v10l7 5" stroke="#1e88e5" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M5 20l4 6 5-5" stroke="#333" stroke-width="3" fill="none"/></svg>']],
- import:[['i_pdf','PDF',doc('PDF','#d32f2f')],['i_ppt','PPT',doc('PPTX','#e65100')],['i_jpg','JPG',doc('JPG','#2e7d32')],['i_png','PNG',doc('PNG','#1565c0')],['i_ax','AURIX file (.key)',doc('.KEY','#24313a')]],
+ import:[['i_pdf','PDF',doc('PDF','#d32f2f')],['i_ppt','PPT',doc('PPTX','#e65100')],['i_jpg','JPG',doc('JPG','#2e7d32')],['i_png','PNG',doc('PNG','#1565c0')],['i_ax','Keynote / AURIX (.key)',doc('.KEY','#24313a')]],
  mode:[...(!APK?[['m_cam','Webcam setup','<svg viewBox="0 0 48 48"><rect x="5" y="13" width="28" height="22" rx="5" fill="#37474f"/><path d="M33 20l10-6v20l-10-6z" fill="#37474f"/><circle cx="19" cy="24" r="6.5" fill="#fff"/><circle cx="19" cy="24" r="3.5" fill="#1e88e5"/></svg>']]:[]),['m_present','Present mode','<svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="27" rx="3" fill="#2e7d32" stroke="#1b3d1f" stroke-width="2"/><path d="M10 15h14M10 22h20" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M30 33l3-9 9-9 4 4-9 9z" fill="#f4c542" stroke="#5d4037"/></svg>'],['m_teach','Teaching mode','<svg viewBox="0 0 48 48"><rect x="3" y="6" width="42" height="28" rx="3" fill="#1d252b"/><path d="M20 13l12 7-12 7z" fill="#f4c542"/><path d="M24 34v6M16 43h16" stroke="#555" stroke-width="3" stroke-linecap="round"/></svg>'],['m_screen','Screen pen','<svg viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="27" rx="3" fill="#1d1d1d"/><rect x="7" y="9" width="34" height="21" fill="#1e88e5"/><path d="M7 9h34L7 26z" fill="#64b5f6"/><rect x="18" y="36" width="12" height="3" fill="#555"/><rect x="13" y="39" width="22" height="3" rx="1.5" fill="#333"/><path d="M30 30l2-6 10-10 4 4-10 10z" fill="#f4c542" stroke="#5d4037"/></svg>']],
  export:[['e_pdf','PDF',doc('PDF','#d32f2f')],['e_ppt','PPT',doc('PPTX','#e65100')],['e_jpg','JPG',doc('JPG','#2e7d32')],['e_png','PNG',doc('PNG','#1565c0')],['e_ax','AURIX file (.key)',doc('.KEY','#24313a')]]};
 let msel='file';
@@ -1976,6 +1976,181 @@ async function addPptx(f,sink){
   if(sink){await sink(c);continue}pages.splice(at++,0,{bg:'white',items:[{t:'img',lock:1,src:await cvURL(c,.92),...fitBox(cw,ch)}]})}
  iprog(null);Object.values(imgCache).forEach(i=>i&&URL.revokeObjectURL(i.src));
  if(sink)return ids.length;undo.length=redo.length=0;cur=firstAt;autoColor();refresh();toast(`${ids.length} slides imported — layout may differ slightly; for an exact copy, export the PPT as PDF first`,5000)}
+
+/* ---------- Apple Keynote (.key): every slide is drawn from its own text, shapes and pictures ----------
+   A .key file is a zip. Index/*.iwa hold the objects (Snappy-packed protobuf messages, each with an id and a type), Data/ holds the pictures. */
+const keyOpen=(()=>{
+const KB=(b)=>{/* one protobuf message → {field:[values]} */
+ const o={};let p=0;const n=b.length,vi=()=>{let r=0,m=1,x;do{x=b[p++];r+=(x&127)*m;m*=128}while(x>127&&p<=n);return r};
+ while(p<n){const t=vi(),f=Math.floor(t/8),w=t&7;let v;if(w===0)v=vi();else if(w===2){const l=vi();v=b.subarray(p,p+l);p+=l}else if(w===5){v=b.subarray(p,p+4);p+=4}else if(w===1){v=b.subarray(p,p+8);p+=8}else throw new Error('pb');(o[f]=o[f]||[]).push(v)}return o};
+const KF=v=>v===undefined?undefined:typeof v==='number'?v:v.length===8?new DataView(v.buffer,v.byteOffset,8).getFloat64(0,true):new DataView(v.buffer,v.byteOffset,4).getFloat32(0,true);
+const kM=(o,f)=>o&&o[f]&&typeof o[f][0]!=='number'?KB(o[f][0]):null,kN=(o,f,d)=>o&&o[f]?+KF(o[f][o[f].length-1]):d,kS=(o,f)=>o&&o[f]?new TextDecoder().decode(o[f][0]):undefined;
+const kR=(o,f)=>{const m=kM(o,f);return m&&m[1]?m[1][0]:0},kRs=(o,f)=>o&&o[f]?o[f].map(b=>KB(b)[1][0]):[],kP=(o,f)=>{const m=kM(o,f);return m?[kN(m,1,0),kN(m,2,0)]:null};
+function snappy(src){let p=0,len=0,m=1,x;do{x=src[p++];len+=(x&127)*m;m*=128}while(x>127);const out=new Uint8Array(len);let q=0;
+ while(p<src.length){const t=src[p++];let l,off;if((t&3)===0){l=t>>2;if(l>59){const n=l-59;l=0;for(let i=0;i<n;i++)l+=src[p++]*2**(8*i)}l++;out.set(src.subarray(p,p+l),q);p+=l;q+=l;continue}
+  if((t&3)===1){l=(t>>2&7)+4;off=(t>>5)<<8|src[p++]}else if((t&3)===2){l=(t>>2)+1;off=src[p]|src[p+1]<<8;p+=2}else{l=(t>>2)+1;off=(src[p]|src[p+1]<<8|src[p+2]<<16)+src[p+3]*2**24;p+=4}
+  if(!off||off>q)throw new Error('snappy');for(let i=0;i<l;i++,q++)out[q]=out[q-off]}return out}
+/* tools: {jszip, pdfPage(blob)→canvas, step(i,n), slide(canvas,i,n)} */
+async function keyOpen(file,tools){
+ let z=await tools.jszip.loadAsync(await file.arrayBuffer());const names=()=>Object.keys(z.files).filter(n=>!z.files[n].dir&&!/(^|\/)(__MACOSX|\._)/.test(n));
+ const data={};for(const n of names()){const m=/(^|\/)Data\/([^/]+)$/.exec(n);if(m)data[m[2].normalize('NFC')]=z.files[n]}
+ const thumbs=data,pack=names().find(n=>/(^|\/)Index\.zip$/.test(n));let idx=z;if(pack)idx=await tools.jszip.loadAsync(await z.files[pack].async('uint8array'));
+ const iwa=Object.keys(idx.files).filter(n=>/\.iwa$/.test(n));
+ if(!iwa.length){if(names().some(n=>/\.iwph$|\.iwpv2$/.test(n)))throw{key:'lock'};const pv=names().find(n=>/QuickLook\/Preview\.pdf$/i.test(n));if(pv)throw{key:'pdf',blob:await z.files[pv].async('blob')};throw{key:'no'}}
+ const O=new Map();
+ for(const n of iwa){const b=await idx.files[n].async('uint8array');const parts=[];let p=0,tot=0;while(p+4<=b.length){const l=b[p+1]|b[p+2]<<8|b[p+3]<<16;const c=b.subarray(p+4,p+4+l);p+=4+l;const d=snappy(c);parts.push(d);tot+=d.length}
+  const a=new Uint8Array(tot);let q=0;for(const d of parts){a.set(d,q);q+=d.length}
+  q=0;while(q<a.length){let l=0,m=1,x;do{x=a[q++];l+=(x&127)*m;m*=128}while(x>127&&q<a.length);const h=KB(a.subarray(q,q+l));q+=l;const id=h[1]?h[1][0]:0;(h[2]||[]).forEach((mb,i)=>{const mi=KB(mb),len=mi[3]?mi[3][0]:0;if(!i)O.set(id,{id,t:mi[1][0],b:a.subarray(q,q+len)});q+=len})}}
+ const G=id=>{const e=O.get(id);if(!e)return null;if(!e.o)e.o=KB(e.b);return e.o},T=id=>(O.get(id)||{}).t;
+ const files={};for(const e of O.values())if(e.t===11006)for(const d of G(e.id)[4]||[]){const m=KB(d);files[m[1][0]]=(kS(m,4)||kS(m,3)||'').normalize('NFC')}
+ let show=null;for(const e of O.values())if(e.t===2){show=G(e.id);break}if(!show)throw{key:'no'};
+ const size=kP(show,4)||[1920,1080],tree=kM(show,3);let order=kRs(tree,2);if(!order.length){const walk=id=>{const n=G(id);if(n){if(kR(n,2))order.push(id);kRs(n,1).forEach(walk)}};walk(kR(tree,1))}
+ const nodes=order.map(G).filter(n=>n&&!(n[4]&&n[4][0])&&G(kR(n,2)));
+ const K=Math.min(2,2400/size[0]),pics=new Map();
+ const css=(c,a=1)=>{if(!c)return null;const md=kN(c,1,1),al=kN(c,6,1)*a;let r,g,b;if(md===3)r=g=b=kN(c,11,0);else if(md===2){const k=1-kN(c,10,0);r=(1-kN(c,7,0))*k;g=(1-kN(c,8,0))*k;b=(1-kN(c,9,0))*k}else{r=kN(c,3,0);g=kN(c,4,0);b=kN(c,5,0)}const f=v=>Math.round(Math.max(0,Math.min(1,v))*255);return`rgba(${f(r)},${f(g)},${f(b)},${al})`};
+ /* pictures; a PDF picture (Keynote keeps equations that way) goes through the PDF reader */
+ async function pic(id){if(!id)return null;if(pics.has(id))return pics.get(id);let r=null;const nm=files[id],f=nm&&data[nm];if(f)try{const ext=(nm.split('.').pop()||'').toLowerCase(),mt={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp',tif:'image/tiff',tiff:'image/tiff',heic:'image/heic',bmp:'image/bmp',pdf:'application/pdf'}[ext]||'';const b=new Blob([await f.async('uint8array')],{type:mt});
+   if(ext==='pdf')r=await tools.pdfPage(b);else{const u=URL.createObjectURL(b);r=await new Promise(q=>{const i=new Image();i.onload=()=>q(i.naturalWidth?i:null);i.onerror=()=>q(null);i.src=u})}}catch(e){r=null}pics.set(id,r);return r}
+ const dref=(o,f)=>kR(o,f);
+ /* styles inherit from their parent */
+ function chain(id,up,at){const L=[];let g=0;while(id&&g++<30){const o=G(id);if(!o)break;L.push(at(o));let s=o;for(let i=0;i<up;i++)s=kM(s,1)||{};id=kR(s,3)}return L.filter(Boolean)}
+ const look=(L,f)=>{for(const o of L)if(o&&o[f])return o;return null};
+ const shapeSt=id=>T(id)===3015?{v:chain(id,1,o=>kM(o,11)),w:[]}:{v:chain(id,2,o=>kM(kM(o,1),11)),w:chain(id,2,o=>kM(o,11))};
+ const charSt=id=>chain(id,1,o=>kM(o,11)),paraSt=id=>chain(id,1,o=>kM(o,12));
+ function fillOf(m){return m&&(m[1]||m[2]||m[3])?m:null}
+ async function doFill(c,m,w,h,al,rect){if(!m)return;c.save();c.globalAlpha*=al;
+  if(m[2]){const g=kM(m,2),st=(g[2]||[]).map(KB),op=kN(g,3,1);let gr;if(kN(g,1,0)===1)gr=c.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)/2);else{const a=kM(g,5),t=kM(g,6);let x1,y1,x2,y2;if(t&&t[1]&&t[2]){const s=kP(t,1),e=kP(t,2),n=kP(t,3)||[w,h];x1=s[0]/n[0]*w;y1=s[1]/n[1]*h;x2=e[0]/n[0]*w;y2=e[1]/n[1]*h}else{const an=a?kN(a,2,0):Math.PI*1.5,ux=Math.cos(an),uy=-Math.sin(an),l=(Math.abs(w*ux)+Math.abs(h*uy))/2;x1=w/2-ux*l;y1=h/2-uy*l;x2=w/2+ux*l;y2=h/2+uy*l}gr=c.createLinearGradient(x1,y1,x2,y2)}
+   st.forEach((s,i)=>gr.addColorStop(Math.max(0,Math.min(1,kN(s,2,st.length>1?i/(st.length-1):0))),css(kM(s,1),op)||'#0000'));c.fillStyle=gr;rect?c.fillRect(0,0,w,h):c.fill('evenodd')}
+  else if(m[3]){const i=kM(m,3),im=await pic(dref(i,6))||await pic(dref(i,7)),tq=kN(i,2,0),tn=css(kM(i,3));if(im){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;c.save();if(!rect)c.clip('evenodd');else{c.beginPath();c.rect(0,0,w,h);c.clip()}
+    if(tq===2||tq===0){const fs=kP(i,4)||[iw,ih];if(tq===0)c.drawImage(im,(w-fs[0])/2,(h-fs[1])/2,fs[0],fs[1]);else for(let y=0,k=0;y<h&&k<400;y+=fs[1]||h)for(let x=0;x<w&&k<400;x+=fs[0]||w,k++)c.drawImage(im,x,y,fs[0],fs[1])}else if(tq===1)c.drawImage(im,0,0,w,h);else{const s=tq===4?Math.min(w/iw,h/ih):Math.max(w/iw,h/ih);c.drawImage(im,(w-iw*s)/2,(h-ih*s)/2,iw*s,ih*s)}if(tn){c.fillStyle=tn;c.fillRect(0,0,w,h)}c.restore()}}
+  else if(m[1]){c.fillStyle=css(kM(m,1));rect?c.fillRect(0,0,w,h):c.fill('evenodd')}c.restore()}
+ function bez(c,m,sx,sy){for(const e of (m&&m[1]||[]).map(KB)){const t=e[1][0],P=(e[2]||[]).map(b=>{const q=KB(b);return[kN(q,1,0)*sx,kN(q,2,0)*sy]});if(t===1)c.moveTo(...P[0]);else if(t===2)c.lineTo(...P[0]);else if(t===3)c.quadraticCurveTo(...P[0],...P[1]);else if(t===4)c.bezierCurveTo(...P[0],...P[1],...P[2]);else c.closePath()}}
+ function rr(c,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.moveTo(r,0);c.arcTo(w,0,w,h,r);c.arcTo(w,h,0,h,r);c.arcTo(0,h,0,0,r);c.arcTo(0,0,w,0,r);c.closePath()}
+ /* returns true for a closed outline; ends = first and last piece, for arrow heads */
+ function path(c,ps,w,h){c.beginPath();if(!ps){c.rect(0,0,w,h);return}
+  if(kN(ps,1,0)){c.translate(w,0);c.scale(-1,1)}if(kN(ps,2,0)){c.translate(0,h);c.scale(1,-1)}
+  let m;const nat=(o,f)=>{const n=kP(o,f)||[w,h];return[n[0]?w/n[0]:1,n[1]?h/n[1]:1]};
+  if(m=kM(ps,5)){const[a,b]=nat(m,2);bez(c,kM(m,3),a,b)}
+  else if(m=kM(ps,8)){const[a,b]=nat(m,2);for(const s of (m[1]||[]).map(KB)){const N=(s[1]||[]).map(KB).map(n=>[kP(n,1),kP(n,2),kP(n,3)].map(p=>[p[0]*a,p[1]*b]));if(!N.length)continue;c.moveTo(...N[0][1]);for(let i=1;i<N.length;i++)c.bezierCurveTo(...N[i-1][2],...N[i][0],...N[i][1]);if(kN(s,2,0)){const l=N[N.length-1];c.bezierCurveTo(...l[2],...N[0][0],...N[0][1]);c.closePath()}}}
+  else if(m=kM(ps,4)){const t=kN(m,1,0),v=kN(m,2,0),[a,b]=nat(m,3);if(t===0)rr(c,w,h,v*Math.min(a,b));else if(t===1){const n=Math.max(3,Math.round(v));for(let i=0;i<n;i++){const g=-Math.PI/2+i*2*Math.PI/n;(i?c.lineTo:c.moveTo).call(c,w/2+w/2*Math.cos(g),h/2+h/2*Math.sin(g))}c.closePath()}else{const d=Math.min(w,v*a);c.moveTo(0,0);c.lineTo(w-d,0);c.lineTo(w,h/2);c.lineTo(w-d,h);c.lineTo(0,h);c.lineTo(d,h/2);c.closePath()}}
+  else if(m=kM(ps,3)){const t=kN(m,1,0),p=kP(m,2)||[0,0],[a,b]=nat(m,3);if(t===100){const n=Math.max(3,Math.round(p[0])),r=p[1];for(let i=0;i<n*2;i++){const g=-Math.PI/2+i*Math.PI/n,q=i%2?r:1;(i?c.lineTo:c.moveTo).call(c,w/2+w/2*q*Math.cos(g),h/2+h/2*q*Math.sin(g))}c.closePath()}
+   else if(t===200){const x=p[0]*a||w/3,y=p[1]*b||h/3;[[x,0],[w-x,0],[w-x,y],[w,y],[w,h-y],[w-x,h-y],[w-x,h],[x,h],[x,h-y],[0,h-y],[0,y],[x,y]].forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()}
+   else{const y=Math.min(h/2,p[1]*b||h*.3),d=Math.min(w,(t===10?p[0]:p[0])*a||w*.3);let q=t===10?[[0,h/2],[d,0],[d,y],[w-d,y],[w-d,0],[w,h/2],[w-d,h],[w-d,h-y],[d,h-y],[d,h]]:[[w,h/2],[w-d,0],[w-d,y],[0,y],[0,h-y],[w-d,h-y],[w-d,h]];if(t===0)q=q.map(e=>[w-e[0],e[1]]);q.forEach((e,i)=>i?c.lineTo(...e):c.moveTo(...e));c.closePath()}}
+  else if(m=kM(ps,7)){const s=kM(m,1),[a,b]=nat(s,2);bez(c,kM(s,3),a,b)}
+  else if(m=kM(ps,6)){const[a,b]=nat(m,1);rr(c,w,h,kN(m,4,0)*Math.min(a,b));const t=kP(m,2);if(t){const tx=t[0]*a,ty=t[1]*b,s=Math.max(8,kN(m,3,20)*Math.min(a,b)),g=Math.atan2(ty-h/2,tx-w/2);c.moveTo(w/2-Math.sin(g)*s/2,h/2+Math.cos(g)*s/2);c.lineTo(tx,ty);c.lineTo(w/2+Math.sin(g)*s/2,h/2-Math.cos(g)*s/2);c.closePath()}}
+  else c.rect(0,0,w,h)}
+ function strokeOn(c,m,al){if(!m)return 0;const w=kN(m,2,1),pt=kM(m,6),ty=pt?kN(pt,1,1):1,col=css(kM(m,1));if(!w||ty===2||!col)return 0;c.globalAlpha*=al;c.strokeStyle=c.fillStyle=col;c.lineWidth=Math.max(w,1.6/Math.max(.2,Math.abs(c.getTransform().a)||1));c.lineCap=['butt','round','square'][kN(m,3,0)]||'butt';c.lineJoin=['miter','round','bevel'][kN(m,4,0)]||'miter';c.setLineDash(ty===0&&pt[4]?pt[4].slice(0,kN(pt,3,99)).map(v=>Math.max(.01,KF(v))*w):[]);return w}
+ /* the two ends of an open line, for its arrow heads */
+ function lineEnds(ps,w,h){let P=[],m;const add=(o,nf,q)=>{const n=kP(o,nf)||[w,h];return[q[0]*(n[0]?w/n[0]:1),q[1]*(n[1]?h/n[1]:1)]};if(!ps)return null;const be=kM(ps,5)||(kM(ps,7)&&kM(kM(ps,7),1));
+  if(be){for(const e of ((kM(be,3)||{})[1]||[]).map(KB)){if(e[1][0]===5)return null;(e[2]||[]).forEach(b=>P.push(add(be,2,(q=>[kN(q,1,0),kN(q,2,0)])(KB(b)))))}}
+  else if(m=kM(ps,8)){const s=(m[1]||[]).map(KB)[0];if(!s||kN(s,2,0))return null;(s[1]||[]).map(KB).forEach((n,i,L)=>{if(i)P.push(add(m,2,kP(n,1)));P.push(add(m,2,kP(n,2)));if(i<L.length-1)P.push(add(m,2,kP(n,3)))})}
+  if(P.length<2)return null;if(kN(ps,1,0))P=P.map(q=>[w-q[0],q[1]]);if(kN(ps,2,0))P=P.map(q=>[q[0],h-q[1]]);const far=(a,L)=>L.find(q=>Math.hypot(q[0]-a[0],q[1]-a[1])>.5)||a;return[[P[0],far(P[0],P)],[P[P.length-1],far(P[P.length-1],P.slice().reverse())]]}
+ function head(c,m,at,from,lw){if(!m)return;const id=kS(m,5)||'';if(/none/i.test(id)||!(m[1]&&(kM(m,1)[1]||[]).length))return;const a=Math.atan2(at[1]-from[1],at[0]-from[0])-Math.PI/2+Math.PI,e=kP(m,3)||[0,0];c.save();c.setLineDash([]);c.translate(at[0],at[1]);c.rotate(a);c.scale(lw,lw);c.translate(-e[0],0);c.beginPath();bez(c,kM(m,1),1,1);
+  c.restore();if(kN(m,4,1))c.fill();else{c.save();c.setLineDash([]);c.stroke();c.restore()}}
+ /* ---- text ---- */
+ const fam=n=>{if(!n)return{f:'Helvetica Neue',b:0,i:0};const[a,s='']=n.split('-'),sp=a.replace(/(PS)?MT$/,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2');return{f:sp,raw:n,b:/black|heavy/i.test(s)?800:/semi|demi|medium/i.test(s)?(/medium/i.test(s)?500:600):/bold/i.test(s)?700:/thin|ultralight/i.test(s)?200:/light/i.test(s)?300:0,i:/ital|obli/i.test(s)}};
+ function runStyle(L){const g=(f,d)=>{const o=look(L,f);return o?kN(o,f,d):d},no=look(L,5),fn=fam(no?kS(no,5):''),b=g(1,0),co=L.find(o=>o[7]||o[6]&&kN(o,6,0)||o[46]),fl=co&&co[46]&&!co[7]?kM(kM(co,46),1):null;
+  return{s:g(3,24),w:b?Math.max(700,fn.b):fn.b||400,i:g(2,0)||fn.i,f:fn.f,c:css(co&&(co[7]?kM(co,7):fl))||'#000',sup:g(10,0),u:g(11,0),st:g(12,0),cap:g(13,0),sh:g(14,0),tr:g(27,0)}}
+ const fontOf=(r,s)=>`${r.i?'italic ':''}${r.w} ${s}px "${r.f}","${r.f.replace(/ /g,'')}","Helvetica Neue",Arial,"Noto Sans Devanagari","Kohinoor Devanagari",Mangal,sans-serif`;
+ const at=(tb,i)=>{let r=0;for(const e of tb){if(e[0]>i)break;r=e[1]}return r},table=(o,f)=>((kM(o,f)||{})[1]||[]).map(KB).map(e=>[e[1][0],kR(e,2)]);
+ async function layout(c,st,w,base){const txt=(st[3]||[]).map(b=>new TextDecoder().decode(b)).join(''),ps=table(st,5),cs=table(st,8),ls=table(st,7),as=table(st,9),pd=((kM(st,6)||{})[1]||[]).map(KB).map(e=>[e[1][0],e[2]?e[2][0]:0]);
+  const lines=[];let y=0,pos=0,num={};if(!txt.replace(/[\s\u2028]/g,''))return{lines,h:0,sc:1};
+  for(const para of txt.split('\n')){const start=pos;pos+=para.length+1;const pid=at(ps,start),PL=[...paraSt(pid),...base.p],CL=[...charSt(pid),...base.c];
+   const pg=(f,d)=>{const o=look(PL,f);return o?kN(o,f,d):d};let al=pg(1,4);const lsp=(o=>o&&kM(o,13))(look(PL,13)),lv=at(pd,start)||0;
+   let lid=at(ls,start)||(o=>o?kR(o,40):0)(look(PL,40)),li=0,ti=0,mark='';const LL=lid?chain(lid,1,o=>o):[];
+   if(LL.length){const arr=f=>{const o=LL.find(o=>o[f]);return o?o[f].map(v=>typeof v==='number'?v:v):[]};const ty=(o=>{const a=[];(o||[]).forEach(v=>typeof v==='number'?a.push(v):v.forEach(q=>a.push(q)));return a})(arr(11)),fl=f=>{const a=[];arr(f).forEach(v=>{for(let q=0;q+4<=v.length;q+=4)a.push(KF(v.subarray(q,q+4)))});return a},T0=ty[lv]||0;
+    if(T0){li=fl(13)[lv]||0;ti=fl(12)[lv]||0;if(T0===2&&para.trim()){const S=arr(16);mark=S[lv]?new TextDecoder().decode(S[lv]):'•'}if(T0===3&&para.trim()){const nt=(o=>{const a=[];(o||[]).forEach(v=>typeof v==='number'?a.push(v):v.forEach(q=>a.push(q)));return a})(arr(15))[lv]||0;num[lv]=(num[lv]||0)+1;for(const q in num)if(+q>lv)delete num[q];const n=num[lv],ro=n=>[['x',10],['ix',9],['v',5],['iv',4],['i',1]].reduce((s,[t,v])=>{while(n>=v){s+=t;n-=v}return s},''),al2=n=>String.fromCharCode(96+((n-1)%26+1));const k=nt<15?Math.floor(nt/3):0,q=nt<15?nt%3:0;let s=k===1?ro(n).toUpperCase():k===2?ro(n):k===3?al2(n).toUpperCase():k===4?al2(n):String(n);mark=q===0?s+'.':q===1?'('+s+')':s+')'}else if(T0!==3&&!mark)num={}}
+    else num={}}
+   const RL=[];/* pieces of one paragraph with one style */
+   let i=0;while(i<para.length){const cid=at(cs,start+i);let e=para.length;for(const q of cs)if(q[0]>start+i){e=Math.min(e,q[0]-start);break}RL.push({t:para.slice(i,e),r:runStyle([...(cid?charSt(cid):[]),...CL]),o:start+i});i=e}
+   if(!RL.length)RL.push({t:'',r:runStyle(CL),o:start});
+   ti*=RL[0].r.s;/* the gap between a bullet and its text is given in text sizes */
+   const left=pg(11,0)+(mark||li?li+ti:0),first=pg(11,0)+pg(7,0),x0=mark||li?left:first,right=w-pg(19,0),toks=[];
+   for(const q of RL){let k=0;const parts=q.t.split(/([ \t\u2028\ufffc\u3000]|(?<=[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]))/).filter(s=>s);for(let s of parts){const tk={r:q.r,s};if(s==='\ufffc'){const a=as.find(v=>v[0]===q.o+k),ob=a&&G(a[1]);if(ob&&T(a[1])===2003){const d=kR(ob,1),g=d&&geom(d);if(g){tk.dr=d;tk.w=g.w;tk.h=g.h;tk.dy=kN(ob,5,0)}}if(!tk.dr)tk.s=''}k+=s.length;if(q.r.cap===1||q.r.cap===2)tk.s=tk.s.toUpperCase();toks.push(tk)}}
+   const sc=base.k||1,meas=t=>{if(t.dr)return t.w*sc;if(t.s==='\t')return 36*sc;c.font=fontOf(t.r,t.r.s*sc*(t.r.sup?.62:1));return c.measureText(t.s).width+t.r.tr*t.r.s*sc*t.s.length};
+   y+=lines.length?pg(21,0)*sc:0;let row=[],rw=0,rx=x0*sc,firstRow=true;
+   const flush=last=>{while(row.length&&row[row.length-1].s===' ')rw-=row.pop().m;let mx=0;(row.length?row:[{r:RL[0].r}]).forEach(t=>{mx=Math.max(mx,t.dr?t.h*sc:t.r.s*sc)});const mode=lsp?kN(lsp,1,0):0,am=lsp?kN(lsp,2,1):1;const lh=mode===2?am*sc:mode===1?Math.max(mx*1.2,am*sc):mode===0?mx*1.19*am:mx*1.19+am*sc,av=right*sc-rx;
+    const a=al===2?(av-rw)/2:al===1?av-rw:0,sp=al===3&&!last?row.filter(t=>t.s===' ').length:0,ex=sp?Math.max(0,av-rw)/sp:0;lines.push({row,x:rx+a,y,lh,mx,ex,mark:firstRow&&mark?{t:mark,x:(pg(11,0)+li)*sc,r:RL[0].r}:null});y+=lh;row=[];rw=0;rx=left*sc;firstRow=false};
+   for(const t of toks){if(t.s==='\u2028'){flush(true);continue}t.m=meas(t);if(rw+t.m>right*sc-rx+.5&&row.some(q=>q.s!==' ')&&t.s!==' ')flush(false);if(!row.length&&t.s===' '&&!firstRow)continue;
+    if(!row.length&&!t.dr&&t.m>right*sc-rx&&t.s.length>1){let s='';for(const ch of t.s){const q={...t,s:s+ch};if(meas(q)>right*sc-rx&&s){const u={...t,s};u.m=meas(u);row.push(u);rw+=u.m;flush(false);s=ch}else s+=ch}t.s=s;t.m=meas(t)}row.push(t);rw+=t.m}
+   flush(true);y+=pg(20,0)*sc}
+  return{lines,h:y,sc:base.k||1}}
+ async function drawText(c,sid,w,h,base,pad,va,shrink){const st=G(sid);if(!st)return;const iw=Math.max(4,w-pad[0]-pad[2]),ih=h-pad[1]-pad[3];let L=await layout(c,st,iw,base);if(!L.lines.length)return;
+  if(shrink&&L.h>ih+2){for(let k=.95;k>.2;k-=.05){L=await layout(c,st,iw,{...base,k});if(L.h<=ih+2)break}}
+  const oy=pad[1]+(va===1?(ih-L.h)/2:va===2?ih-L.h:0),sc=L.sc;c.textBaseline='alphabetic';
+  for(const l of L.lines){const by=oy+l.y+l.lh/2+l.mx*.35;let x=pad[0]+l.x;
+   if(l.mark){c.font=fontOf(l.mark.r,l.mark.r.s*sc);c.fillStyle=l.mark.r.c;c.fillText(l.mark.t,pad[0]+l.mark.x,by)}
+   for(const t of l.row){if(t.dr){c.save();c.translate(x,by-t.h*sc);c.scale(sc,sc);await draw(c,t.dr,true);c.restore();x+=t.m;continue}
+    const fs=t.r.s*sc,k=t.m;c.font=fontOf(t.r,fs*(t.r.sup?.62:1));c.fillStyle=t.r.c;const yy=by-(t.r.sup===1?fs*.35:t.r.sup===2?-fs*.14:0)-t.r.sh;
+    if(t.s!==' '&&t.s!=='\t'){if(t.r.tr){let q=x;for(const ch of t.s){c.fillText(ch,q,yy);q+=c.measureText(ch).width+t.r.tr*fs}}else c.fillText(t.s,x,yy)}const w2=k+(t.s===' '?l.ex:0);
+    if(t.r.u)c.fillRect(x,by+fs*.1,w2,Math.max(1,fs*.05));if(t.r.st)c.fillRect(x,by-fs*.28,w2,Math.max(1,fs*.05));x+=w2}}}
+ /* ---- things on a slide ---- */
+ const DEEP={7:3,12:3,2011:2,3009:2,6007:2},drawableOf=id=>{let o=G(id);for(let i=DEEP[T(id)]||1;i>0&&o;i--)o=kM(o,1);return o};
+ function geom(id){const d=drawableOf(id);let g=d&&kM(d,1);if(!g)return null;const p=kP(g,1)||[0,0],s=kP(g,2)||[0,0],f=kN(g,3,3);return{x:p[0],y:p[1],w:s[0],h:s[1],a:kN(g,4,0),fl:f}}
+ let thumb=null;
+ async function draw(c,id,inline,geo){const t=T(id),o=G(id);if(!o)return;let g=geom(id);if((!g||!g.w&&!g.h)&&geo)g=geo;if(!g)return;c.save();if(!inline)c.translate(g.x,g.y);if(g.a){c.translate(g.w/2,g.h/2);c.rotate(-g.a*Math.PI/180);c.translate(-g.w/2,-g.h/2)}
+  try{
+  if(t===3008){for(const k of kRs(o,2))await draw(c,k)}
+  else if(t===3005||t===3007||t===2015){let im=null;if(t!==3007){const has=kM(o,14);im=(has&&await pic(dref(o,15)))||await pic(dref(o,11))||await pic(dref(o,13))||await pic(dref(o,12))}else im=await pic(dref(o,15))||await pic(dref(o,16));
+    const ms=t!==3007&&kR(o,5),mg=ms&&geom(ms),sid=kR(o,t!==3007?3:19),ST=sid?chain(sid,1,q=>kM(q,11)):[],op=(q=>q?kN(q,2,1):1)(look(ST,2));c.globalAlpha*=op;
+    if(g.fl&4){c.translate(g.w,0);c.scale(-1,1)}if(g.fl&8){c.translate(0,g.h);c.scale(1,-1)}
+    const outline=()=>{if(mg){c.translate(mg.x,mg.y);path(c,kM(G(ms),2),mg.w,mg.h);c.translate(-mg.x,-mg.y)}else{c.beginPath();c.rect(0,0,g.w,g.h)}};
+    c.save();if(mg){c.save();outline();c.restore();c.clip()}if(im)c.drawImage(im,0,0,g.w,g.h);else if(t!==3007)await crop(c,g);c.restore();
+    if(t===3007&&im&&!kN(o,9,0)){const r=Math.min(g.w,g.h)*.12;c.fillStyle='#0008';c.beginPath();c.arc(g.w/2,g.h/2,r,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(g.w/2-r*.35,g.h/2-r*.5);c.lineTo(g.w/2+r*.55,g.h/2);c.lineTo(g.w/2-r*.35,g.h/2+r*.5);c.fill()}
+    const so=look(ST,1);if(so){outline();if(strokeOn(c,kM(so,1),1))c.stroke()}}
+  else if(t===6000||t===6007)await tableDraw(c,t===6007?kM(o,1):o,g);
+  else if(t===5021||t===5000)await crop(c,g,1);
+  else{/* shape, text box, placeholder, line */
+    let info=null,shp=o;if(t===7)shp=kM(o,1)||{};if(t===12)shp=kM(o,1)||{};if(t!==3004&&t!==3009){info=shp;shp=kM(shp,1)||{}}else if(t===3009)shp=kM(o,1)||{};
+    const S=shapeSt(kR(shp,2)),ps=kM(shp,3),op=(q=>q?kN(q,3,1):1)(look(S.v,3)),w=g.w,h=g.h;c.globalAlpha*=op;
+    const fi=(q=>q&&fillOf(kM(q,1)))(look(S.v,1)),sk=(q=>q&&kM(q,2))(look(S.v,2)),le=lineEnds(ps,w,h);
+    c.save();path(c,ps,w,h);if(fi&&!le)await doFill(c,fi,w,h,1);c.restore();
+    c.save();c.save();path(c,ps,w,h);c.restore();const lw=strokeOn(c,sk,1);if(lw){c.stroke();if(le){const H=kM(shp,4)||(q=>q&&kM(q,6))(look(S.v,6)),E=kM(shp,5)||(q=>q&&kM(q,7))(look(S.v,7));head(c,H,le[0][0],le[0][1],lw);head(c,E,le[1][0],le[1][1],lw)}}c.restore();
+    const sid=info&&(kR(info,4)||kR(info,2));if(sid&&!le){const W=S.w,pq=look(W,6),pm=pq&&kM(pq,6),pad=pm?[kN(pm,1,0),kN(pm,2,0),kN(pm,3,0),kN(pm,4,0)]:[4,4,4,4],pr=look(W,10),pid=pr?kR(pr,10):0;
+     await drawText(c,sid,w,h,{p:pid?paraSt(pid):[],c:pid?charSt(pid):[]},pad,(q=>q?kN(q,2,0):0)(look(W,2)),(q=>q?kN(q,1,0):0)(look(W,1))||t===7&&g.fl&2)}}
+  }catch(e){if(!e||e.message!=='skip'){if(tools.log)tools.log('item '+id+' type '+t+': '+(e&&e.stack||e))}}
+  c.restore()}
+ /* what this reader does not know (charts, rare pictures) is taken from the slide's own small preview */
+ async function crop(c,g,chart){if(!thumb)return;const m=c.getTransform(),tw=thumb.naturalWidth||thumb.width,th=thumb.naturalHeight||thumb.height,s=tw/(size[0]*K);if(Math.abs(m.b)>.01)return;
+  const put=(X,Y,Wd,Ht)=>{let x=(m.e+X*m.a)*s,y=(m.f+Y*m.d)*s,w=Wd*m.a*s,h=Ht*m.d*s;const x2=Math.min(tw,x+w),y2=Math.min(th,y+h);x=Math.max(0,x);y=Math.max(0,y);w=x2-x;h=y2-y;if(w>1&&h>1)c.drawImage(thumb,x,y,w,h,(x/s-m.e)/m.a,(y/s-m.f)/m.d,w/s/m.a,h/s/m.d)};
+  if(chart){/* the numbers and names of a chart stand outside its frame */const k=document.createElement('canvas');k.width=k.height=1;const q=k.getContext('2d');q.drawImage(thumb,0,0,1,1);const d=q.getImageData(0,0,1,1).data,mx=size[0]*.07,my=size[1]*.12;c.save();c.globalCompositeOperation=d[0]+d[1]+d[2]>380?'darken':'lighten';put(-mx,-my,g.w+2*mx,g.h+2*my);c.restore()}
+  put(0,0,g.w,g.h)}
+ async function tableDraw(c,o,g){const M=G(kR(o,2));if(!M)return crop(c,g);const D=kM(M,4),R=kN(M,6,0),C=kN(M,7,0),hr=kN(M,9,0),hc=kN(M,10,0),fr=kN(M,11,0),dh=kN(M,16,20),dw=kN(M,17,98);
+  const siz=(refs,n,d)=>{const a=new Array(n).fill(d);for(const r of refs)for(const e of ((G(r)||{})[2]||[]).map(KB)){const i=e[1][0],v=kN(e,2,0);if(i<n&&v>0)a[i]=v}return a};
+  const rh=siz(kRs(kM(D,1),2),R,dh),cw=siz([kR(D,2)],C,dw);let sw=cw.reduce((a,b)=>a+b,0),sh=rh.reduce((a,b)=>a+b,0);if(sw>0&&g.w>0)cw.forEach((v,i)=>cw[i]=v*g.w/sw);if(sh>0&&g.h>sh)rh.forEach((v,i)=>rh[i]=v*g.h/sh);
+  const list=id=>{const m={},rd=o=>{for(const e of (o&&o[3]||[]).map(KB))m[e[1][0]]=e;for(const s of kRs(o,4))rd(G(s))};if(id)rd(G(id));return m},str=list(kR(D,4)),rich=list(kR(D,17)),sty=list(kR(D,5)),cells={};
+  const ts=kM(D,3),tsz=kN(ts,2,256)||256;for(const q of (ts&&ts[1]||[]).map(KB)){const tl=G(kR(q,2));if(!tl)continue;for(const r of (tl[5]||[]).map(KB)){const row=q[1][0]*tsz+r[1][0],buf=r[6]&&r[6][0]&&r[6][0].length?r[6][0]:null,of=r[7]&&r[7][0];if(!buf||!of)continue;const wide=kN(r,8,0)||kN(tl,8,0),dv=new DataView(of.buffer,of.byteOffset,of.length),bv=new DataView(buf.buffer,buf.byteOffset,buf.length);
+    for(let k=0;k<C&&k*2+1<of.length;k++){let p=dv.getInt16(k*2,true);if(p<0)continue;if(wide)p*=4;const ty=buf[p+1],fl=bv.getUint32(p+8,true);let q2=p+12;const ce={ty};if(fl&1){let e=(buf[q2+15]&127)<<7|buf[q2+14]>>1;let m=0;for(let i=13;i>=0;i--)m=m*256+buf[q2+i];if(buf[q2+14]&1)m+=2**112;ce.n=(buf[q2+15]&128?-1:1)*m*10**(e-6176);q2+=16}if(fl&2){ce.n=bv.getFloat64(q2,true);q2+=8}if(fl&4)q2+=8;if(fl&8){ce.s=bv.getUint32(q2,true);q2+=4}if(fl&16){ce.r=bv.getUint32(q2,true);q2+=4}if(fl&32){ce.cs=bv.getUint32(q2,true);q2+=4}if(fl&64)ce.ts=bv.getUint32(q2,true);(cells[row]=cells[row]||{})[k]=ce}}}
+  const cst=id=>id?chain(id,1,q=>kM(q,11)):[],TS=cst(kR(M,3)),on=(f,d)=>(q=>q?!!kN(q,f,d):!!d)(look(TS,f)),stk=f=>(q=>q&&kM(q,f))(look(TS,f)),Z=[[60,61],[48,49],[52,53],[56,57]].map(p=>p.map(stk)),bord=[stk(58),stk(59)],sep=[stk(46),stk(51),stk(54)],band=on(1,0)&&(q=>q&&kM(q,2))(look(TS,2)),LN=[];
+  const zoneOf=(r,k)=>r<hr?1:r>=R-fr?3:k<hc?2:0;let y=0;
+  for(let r=0;r<R;r++){let x=0;for(let k=0;k<C;k++){const ce=(cells[r]||{})[k],zone=zoneOf(r,k),sid=ce&&ce.cs&&sty[ce.cs]?kR(sty[ce.cs],4):0,CS=[...cst(sid),...cst(kR(M,[18,19,20,21][zone]))],TX=ce&&ce.ts&&sty[ce.ts]?kR(sty[ce.ts],4):0,bt=kR(M,[24,25,26,27][zone]);
+    c.save();c.translate(x,y);const f=look(CS,1);if(f)await doFill(c,fillOf(kM(f,1)),cw[k],rh[r],1,true);if(!zone&&band&&(r-hr)%2)await doFill(c,fillOf(band),cw[k],rh[r],1,true);
+    if(r)LN.push([zoneOf(r-1,k)!==zone?(zoneOf(r-1,k)===1?sep[0]:zone===3?sep[2]:Z[zone][0]):zone||on(34,1)?Z[zone][0]:null,x,y,x+cw[k],y]);if(k)LN.push([zoneOf(r,k-1)!==zone&&zoneOf(r,k-1)===2?sep[1]:zone||on(33,1)?Z[zone][1]:null,x,y,x,y+rh[r]]);
+    if(ce){const base={p:[...(TX?paraSt(TX):[]),...paraSt(bt)],c:[...(TX?charSt(TX):[]),...charSt(bt)]},va=(q=>q?kN(q,8,0):0)(look(CS,8));
+     if(ce.r&&rich[ce.r]){const pl=G(kR(rich[ce.r],9));if(pl)await drawText(c,kR(pl,1),cw[k],rh[r],base,[4,4,4,4],va,0)}
+     else{let s='';if(ce.s&&str[ce.s])s=kS(str[ce.s],3)||'';else if(ce.n!==undefined)s=ce.ty===6?(ce.n?'TRUE':'FALSE'):String(+ce.n.toPrecision(12));if(s){const id=-1;O.set(id,{id,t:2001,o:{3:[new TextEncoder().encode(s)]}});await drawText(c,id,cw[k],rh[r],ce.ty===2&&!look(base.p,1)?{...base,p:[{1:[1]},...base.p]}:base,[4,4,4,4],va,0)}}}
+    c.restore();x+=cw[k]}y+=rh[r]}
+  const tw=cw.reduce((a,b)=>a+b,0);if(on(38,1))LN.push([bord[0],0,0,tw,0],[bord[0],0,y,tw,y],[bord[1],0,0,0,y],[bord[1],tw,0,tw,y]);for(const q of LN){if(!q[0])continue;c.save();if(strokeOn(c,q[0],1)){c.beginPath();c.moveTo(q[1],q[2]);c.lineTo(q[3],q[4]);c.stroke()}c.restore()}}
+ const kindOf=id=>T(id)===7?kN(G(id),2,0):T(id)===12?1:-1;
+ for(let i=0;i<nodes.length;i++){if(tools.step)await tools.step(i,nodes.length);const nd=nodes[i],sid=kR(nd,2),s=G(sid),tm=G(kR(s,17));
+  thumb=null;const th=(nd[16]||[]).map(b=>KB(b)[1][0]);for(const t of th){const im=await pic(t);if(im&&(!thumb||im.naturalWidth>thumb.naturalWidth))thumb=im}
+  const cv=document.createElement('canvas');cv.width=Math.round(size[0]*K);cv.height=Math.round(size[1]*K);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.scale(K,K);
+  const SS=[...chain(kR(s,1),1,o=>kM(o,11)),...(tm?chain(kR(tm,1),1,o=>kM(o,11)):[])],bg=look(SS,1);if(bg){c.save();await doFill(c,fillOf(kM(bg,1)),size[0],size[1],1,true);c.restore()}
+  try{const zo=o=>{const z=kRs(o,42);if(z.length)return z;const a=kRs(o,7);for(const f of[30,6,5]){const r=kR(o,f);if(r&&!a.includes(r))a.unshift(r)}return a},vis=k=>{const f={2:4,3:5,4:7}[k];if(!f)return true;const o=look(SS,f);return!o||!!kN(o,f,1)};
+  if(tm)for(const d of zo(tm))if(kindOf(d)<0)await draw(c,d);
+  for(const d of zo(s)){const k=kindOf(d);if(k===1||!vis(k)&&k>0)continue;let ge=null;const pf={2:5,3:6,4:30}[k];if(tm&&pf)ge=geom(kR(tm,pf));await draw(c,d,false,ge)}
+  }catch(e){if(thumb){c.setTransform(1,0,0,1,0,0);c.drawImage(thumb,0,0,cv.width,cv.height)}}
+  await tools.slide(cv,i,nodes.length,thumb)}
+ for(const im of pics.values())if(im&&im.src)URL.revokeObjectURL(im.src);return nodes.length}
+return keyOpen})();
+async function addKey(f){
+ const JZ=await libLoad(()=>loadJS('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','JSZip'),'the Keynote reader','jz');iprog('Opening Keynote…');
+ const L=[];let n;try{n=await keyOpen(f,{jszip:JZ,pdfPage:async b=>{const lib=await pdfjs(),d=await lib.getDocument({data:await b.arrayBuffer()}).promise,g=await d.getPage(1),v0=g.getViewport({scale:1}),v=g.getViewport({scale:Math.min(8,2000/Math.max(v0.width,v0.height))}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await g.render({canvasContext:c.getContext('2d'),viewport:v,background:'rgba(0,0,0,0)'}).promise;return c},
+   step:async(i,m)=>{iprog(`Opening slide ${i+1} of ${m}`,i/m);await tick()},slide:async c=>{L.push({bg:'white',items:[{t:'img',lock:1,src:await cvURL(c,.92),...fitBox(c.width,c.height)}]})}})}
+ catch(e){iprog(null);if(e&&e.key==='pdf'){await addPdf(new File([e.blob],'keynote.pdf',{type:'application/pdf'}));return}
+  toast(e&&e.key==='lock'?'This Keynote file has a password. Remove the password in Keynote, then import it again':e&&e.key==='no'?'This .key file is not a Keynote or AURIX file':'Couldn’t read this Keynote file. In Keynote, export it as PDF and import that',6000);return}
+ iprog(null);if(!n){toast('This Keynote file has no slides',3500);return}
+ const at=page().items.length?cur+1:cur;pages.splice(at,at===cur?1:0,...L);undo.length=redo.length=0;cur=at;autoColor();refresh();save();toast(`${n} slide${n>1?'s':''} imported from Keynote — you can write on them`,3500)}
 
 /* ---------- import ---------- */
 
@@ -2776,7 +2951,7 @@ async function axExport(){try{iprog('Preparing your .key file…');const used=ne
  if(await saveFile(name,blob))toast('Saved '+name+' — open it in AURIX Board or AURIX Board Lite',4000);else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}
  catch(e){iprog(null);toast('Couldn’t make the .key file')}}
 let AXD=null;
-async function axImport(f){let d;if(await f.slice(0,2).text()==='PK'){toast('This is an Apple Keynote file. In Keynote, export it as PowerPoint or PDF, then import that here',6000);return}
+async function axImport(f){let d;if(await f.slice(0,2).text()==='PK'){await addKey(f);return}
  try{d=JSON.parse(await f.text())}catch(e){toast('This is not an AURIX file');return}
  if(!d||d.format!=='aurix-ax'||!Array.isArray(d.pages)||!d.pages.length){toast('This is not an AURIX file');return}
  AXD=d;$('axinfo').textContent=`${d.pages.length} page${d.pages.length>1?'s':''}${d.app?' · made in '+d.app:''}${d.created?' · '+new Date(d.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}`;open('axdlg')}
