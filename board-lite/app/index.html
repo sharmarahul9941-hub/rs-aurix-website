@@ -1867,9 +1867,9 @@ const MI={
 const doc=(lbl,col)=>`<svg viewBox="0 0 48 48"><path d="M10 3h20l9 9v33H10z" fill="#fff" stroke="#888" stroke-width="1.5"/><path d="M30 3v9h9" fill="#e6e6e6" stroke="#888" stroke-width="1.5"/><rect x="4" y="22" width="34" height="14" rx="2" fill="${col}"/><text x="21" y="33" font-size="10" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#fff">${lbl}</text></svg>`;
 const MSUB={
  file:[['new','New','<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="3" fill="#fff" stroke="#999"/><rect x="6" y="8" width="36" height="7" fill="#444"/><text x="24" y="33" font-size="12" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#333">NEW</text></svg>'],['open','Open','<svg viewBox="0 0 48 48"><path d="M5 14h14l3 3h20v24H5z" fill="#3b3b3b"/><path d="M9 22h35l-5 19H5z" fill="#fff" stroke="#999"/><path d="M28 3l10 8h-5v8h-10v-8h-5z" fill="#1e88e5"/></svg>'],['backups','Backups','<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#fff" stroke="#333" stroke-width="3"/><path d="M24 14v10l7 5" stroke="#1e88e5" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M5 20l4 6 5-5" stroke="#333" stroke-width="3" fill="none"/></svg>']],
- import:[['i_pdf','PDF',doc('PDF','#d32f2f')],['i_ppt','PPT',doc('PPTX','#e65100')],['i_jpg','JPG',doc('JPG','#2e7d32')],['i_png','PNG',doc('PNG','#1565c0')],['i_ax','AURIX file (.ax)',doc('.AX','#24313a')]],
+ import:[['i_pdf','PDF',doc('PDF','#d32f2f')],['i_ppt','PPT',doc('PPTX','#e65100')],['i_jpg','JPG',doc('JPG','#2e7d32')],['i_png','PNG',doc('PNG','#1565c0')],['i_ax','AURIX file (.key)',doc('.KEY','#24313a')]],
  mode:[...(!APK?[['m_cam','Webcam setup','<svg viewBox="0 0 48 48"><rect x="5" y="13" width="28" height="22" rx="5" fill="#37474f"/><path d="M33 20l10-6v20l-10-6z" fill="#37474f"/><circle cx="19" cy="24" r="6.5" fill="#fff"/><circle cx="19" cy="24" r="3.5" fill="#1e88e5"/></svg>']]:[]),['m_present','Present mode','<svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="27" rx="3" fill="#2e7d32" stroke="#1b3d1f" stroke-width="2"/><path d="M10 15h14M10 22h20" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M30 33l3-9 9-9 4 4-9 9z" fill="#f4c542" stroke="#5d4037"/></svg>'],['m_teach','Teaching mode','<svg viewBox="0 0 48 48"><rect x="3" y="6" width="42" height="28" rx="3" fill="#1d252b"/><path d="M20 13l12 7-12 7z" fill="#f4c542"/><path d="M24 34v6M16 43h16" stroke="#555" stroke-width="3" stroke-linecap="round"/></svg>'],['m_screen','Screen pen','<svg viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="27" rx="3" fill="#1d1d1d"/><rect x="7" y="9" width="34" height="21" fill="#1e88e5"/><path d="M7 9h34L7 26z" fill="#64b5f6"/><rect x="18" y="36" width="12" height="3" fill="#555"/><rect x="13" y="39" width="22" height="3" rx="1.5" fill="#333"/><path d="M30 30l2-6 10-10 4 4-10 10z" fill="#f4c542" stroke="#5d4037"/></svg>']],
- export:[['e_pdf','PDF',doc('PDF','#d32f2f')],['e_ppt','PPT',doc('PPTX','#e65100')],['e_jpg','JPG',doc('JPG','#2e7d32')],['e_png','PNG',doc('PNG','#1565c0')],['e_ax','AURIX file (.ax)',doc('.AX','#24313a')]]};
+ export:[['e_pdf','PDF',doc('PDF','#d32f2f')],['e_ppt','PPT',doc('PPTX','#e65100')],['e_jpg','JPG',doc('JPG','#2e7d32')],['e_png','PNG',doc('PNG','#1565c0')],['e_ax','AURIX file (.key)',doc('.KEY','#24313a')]]};
 let msel='file';
 function renderMenu(){$('mcol').innerHTML=Object.entries(MI).map(([k,[n,s]])=>`<button class="mi${k===msel?' on':''}" data-m="${k}">${s}<span>${n}</span></button>`).join('');
  const L=MSUB[msel],cm=TEACH?'m_teach':'m_present';$('msub').innerHTML=L?L.map(([k,n,s])=>`<button data-f="${k}" class="${k===cm?'on':''}">${s}${n}</button>`).join(''):'';$('msub').style.display=L?'':'none'}
@@ -1883,7 +1883,7 @@ async function exitApp(){try{save(true)}catch(e){}try{await nFlush()}catch(e){}
  try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}
  try{NATIVE.close()}catch(e){}
  setTimeout(()=>{if(!window.closed)toast('Your work is saved. A browser tab can’t be closed by the page — close it from the browser.',4200)},350)}
-const ACC={pdf:'application/pdf,.pdf',ppt:'.pptx,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation',img:'image/png,image/jpeg,image/webp,image/gif,.jpg,.jpeg,.png',jpg:'image/jpeg,.jpg,.jpeg',png:'image/png,.png',ax:'.ax,application/x-aurix,application/json,application/octet-stream'};
+const ACC={pdf:'application/pdf,.pdf',ppt:'.pptx,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation',img:'image/png,image/jpeg,image/webp,image/gif,.jpg,.jpeg,.png',jpg:'image/jpeg,.jpg,.jpeg',png:'image/png,.png',ax:''};/* no limit: phones do not agree on what kind of file .key is, axImport looks inside */
 function pick(k){const f=$('file');f.accept=IOS&&k==='ax'?'':ACC[k];f.click()}
 $('msub').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;closePops();
  ({new:newBoard,open:()=>{$('otext').value='';$('oerr').textContent='';open('odlg')},save:()=>{save(true);bBackup(true);toast(N.col?'Saved — and syncing to your other devices':'Saved on this device')},backups:openBackups,saveas:saveAs,
@@ -1908,7 +1908,7 @@ function iosSave(name,data){const ext=(name.split('.').pop()||'').toLowerCase(),
  try{f=t&&new File([data],name,{type:t});if(!f||!navigator.canShare||!navigator.canShare({files:[f]}))return Promise.resolve(false)}catch(e){return Promise.resolve(false)}
  return new Promise(done=>{$('toast').classList.remove('on');$('iosn').textContent=name;$('iost').textContent=t.startsWith('image/')?'Tap the button, then choose Save Image to put it in Photos. You can also send it on WhatsApp.':'Tap the button, then choose Save to Files. You can also send it on WhatsApp.';
   $('iosgo').onclick=async()=>{try{await navigator.share({files:[f]});$('iosdlg').classList.remove('on');done(true)}catch(e){if(e&&e.name!=='AbortError'){$('iosdlg').classList.remove('on');done(false)}}};$('iosdlg').classList.add('on')})}
-async function saveFile(name,data){if(APK){const ext=(name.split('.').pop()||'').toLowerCase(),mime={pdf:'application/pdf',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',json:'application/json',webm:'video/webm',mp4:'video/mp4',ax:'application/octet-stream'}[ext]||'application/octet-stream';try{window.AurixAndroid.saveFile(name,await toB64(data),mime)}catch(e){toast('Save failed')}return true}
+async function saveFile(name,data){if(APK){const ext=(name.split('.').pop()||'').toLowerCase(),mime={pdf:'application/pdf',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',json:'application/json',webm:'video/webm',mp4:'video/mp4',key:'application/octet-stream'}[ext]||'application/octet-stream';try{window.AurixAndroid.saveFile(name,await toB64(data),mime)}catch(e){toast('Save failed')}return true}
  const d=await dl();if(!d){if(IOS&&await iosSave(name,data))return true;const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);toast('Saved: '+name,3000);return true}
  try{await d.save({filename:name,data});toast('Saved: '+name,3000);return true}
  catch(e){const c=e&&e.code;toast(c==='declined'?'Save cancelled':c==='rate_limited'?'Please wait a moment and try again':c==='host_unavailable'?'This app can’t save files — open it in a browser or on a computer':'Save failed',3500);return true}}
@@ -1979,7 +1979,7 @@ async function addPptx(f,sink){
 
 /* ---------- import ---------- */
 
-$('file').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';e.target.accept='image/*,application/pdf,.pptx,.ppt';for(const f of fs){try{if(/\.ax$/i.test(f.name)){await axImport(f);continue}if(/\.pptx$/i.test(f.name))await addPptx(f);else if(/\.ppt$/i.test(f.name))toast('Old .ppt files aren’t supported — save it as .pptx or PDF in PowerPoint first',5000);else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))await addPdf(f);else if(f.type.startsWith('image/'))await addImage(f);else toast('Unsupported file type: '+f.name,3200)}catch(err){iprog(null);if(!err||!err.lib)toast('Couldn’t open: '+f.name,3200)}}});
+$('file').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';e.target.accept='image/*,application/pdf,.pptx,.ppt';for(const f of fs){try{if(/\.(key|ax)$/i.test(f.name)){await axImport(f);continue}if(/\.pptx$/i.test(f.name))await addPptx(f);else if(/\.ppt$/i.test(f.name))toast('Old .ppt files aren’t supported — save it as .pptx or PDF in PowerPoint first',5000);else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))await addPdf(f);else if(f.type.startsWith('image/'))await addImage(f);else toast('Unsupported file type: '+f.name,3200)}catch(err){iprog(null);if(!err||!err.lib)toast('Couldn’t open: '+f.name,3200)}}});
 stage.addEventListener('dragover',e=>e.preventDefault());
 stage.addEventListener('drop',e=>{e.preventDefault();const dt=new DataTransfer();[...e.dataTransfer.files].forEach(f=>dt.items.add(f));$('file').files=dt.files;$('file').dispatchEvent(new Event('change'))});
 function fitBox(w,h){const s=Math.min(W/w,H/h);return{w:w*s,h:h*s,x:(W-w*s)/2,y:(H-h*s)/2}}
@@ -2763,20 +2763,21 @@ function setTeach(on){TEACH=on;document.body.classList.toggle('teach',on);closeP
  else{ANM.clear();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}toast('Present mode — prepare and edit your content')}draw()}
 $('tnext').onclick=teachNext;$('tprev').onclick=teachPrev;$('texit').onclick=()=>setTeach(false);
 
-/* ---------- .ax — AURIX file: the whole board, exactly as it is ---------- */
+/* ---------- .key — AURIX file: the whole board, exactly as it is (older files end in .ax and still open) ---------- */
 function bufB64(buf){const u=new Uint8Array(buf);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)}
 async function urlData(u){const b=await(await fetch(u)).blob();return readURL(b)}
-async function axExport(){try{iprog('Preparing your .ax file…');const used=new Set(pages.map(p=>p.bg)),pg2=JSON.parse(JSON.stringify(pages)),pdfIds=new Set();
+async function axExport(){try{iprog('Preparing your .key file…');const used=new Set(pages.map(p=>p.bg)),pg2=JSON.parse(JSON.stringify(pages)),pdfIds=new Set();
  for(const p of pg2)for(const it of p.items){if(it.pdf&&!it.src)pdfIds.add(it.pdf);if(it.t==='img'&&it.src&&it.src.startsWith('/_blob/')){try{it.src=await urlData(it.src)}catch(e){}}}
  const pdfs={};for(const id of pdfIds){try{const buf=await idb.get('pdf_'+id);if(buf)pdfs[id]=bufB64(buf)}catch(e){}}
  let cu=custom;if(cu&&cu.startsWith('/_blob/')){try{cu=await urlData(cu)}catch(e){cu=null}}
  const data={format:'aurix-ax',v:1,app:document.title,created:new Date().toISOString(),pages:pg2,cur,custom:cu,
   bgimgs:[...BGI].filter(([id])=>used.has('img:'+id)).map(([id,v])=>({id,src:v.src,dark:v.dark})),papers:[...PAPERS].filter(([id])=>used.has('pp:'+id)).map(([id,d])=>({id,...d})),pdfs};
- const blob=new Blob([JSON.stringify(data)],{type:'application/octet-stream'}),d=new Date(),z=n=>String(n).padStart(2,'0'),name=`AURIX ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}${z(d.getMinutes())}.ax`;iprog(null);
+ const blob=new Blob([JSON.stringify(data)],{type:'application/octet-stream'}),d=new Date(),z=n=>String(n).padStart(2,'0'),name=`AURIX ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}${z(d.getMinutes())}.key`;iprog(null);
  if(await saveFile(name,blob))toast('Saved '+name+' — open it in AURIX Board or AURIX Board Lite',4000);else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}
- catch(e){iprog(null);toast('Couldn’t make the .ax file')}}
+ catch(e){iprog(null);toast('Couldn’t make the .key file')}}
 let AXD=null;
-async function axImport(f){let d;try{d=JSON.parse(await f.text())}catch(e){toast('This is not an AURIX file');return}
+async function axImport(f){let d;if(await f.slice(0,2).text()==='PK'){toast('This is an Apple Keynote file. In Keynote, export it as PowerPoint or PDF, then import that here',6000);return}
+ try{d=JSON.parse(await f.text())}catch(e){toast('This is not an AURIX file');return}
  if(!d||d.format!=='aurix-ax'||!Array.isArray(d.pages)||!d.pages.length){toast('This is not an AURIX file');return}
  AXD=d;$('axinfo').textContent=`${d.pages.length} page${d.pages.length>1?'s':''}${d.app?' · made in '+d.app:''}${d.created?' · '+new Date(d.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}`;open('axdlg')}
 async function axLoad(mode){const d=AXD;if(!d)return;$('axdlg').classList.remove('on');
