@@ -396,8 +396,8 @@ body.ovl.pass #ocv{box-shadow:none}
 <div class="tbrow"><span>Heading colour</span><div id="tbac"></div></div>
 <div class="row" style="margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn pr" id="tbok">Insert</button></div></div></div>
 <div class="ov" id="camdlg"><div class="dl"><h2>Webcam setup</h2>
-<div id="devp" hidden><p style="margin:0 0 8px">Show yourself on the board with the camera of this device, or with a USB webcam plugged into a computer or a USB-C iPad.</p>
-<div class="cgr"><select id="devsel" aria-label="Camera" style="flex:1;min-height:44px" hidden></select><button class="btn pr" id="devgo">Start camera</button><button class="btn" id="devwired">Wired camera</button><button class="btn" id="devstop" hidden>Stop</button></div><p id="devst" class="gph" role="status"></p></div>
+<div id="devp" hidden><p style="margin:0 0 8px">Show yourself on the board with the camera of this device, or with a USB webcam.</p>
+<div class="cgr"><select id="devsel" aria-label="Camera" style="flex:1;min-height:44px" hidden></select><button class="btn pr" id="devgo">Start camera</button><button class="btn" id="devwired">Wired camera</button><button class="btn" id="devstop" hidden>Stop</button></div><p id="devst" class="gph" role="status"></p><a class="btn pr" id="devget" href="../#usb-webcam" style="display:none;align-items:center;text-decoration:none">Get the app</a></div>
 <div class="camsrc" id="droidhd"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="3"/><circle cx="12" cy="9" r="1" fill="currentColor"/><path d="M10 18h4"/></svg></i><div><b>DroidCam</b><p class="gph">Use your phone as the camera with the DroidCam app</p></div></div>
 <div id="droidp">
 <p style="margin:0 0 8px">Open the <b>DroidCam</b> app on the phone and enter the <b>WiFi IP</b> and <b>DroidCam Port</b> it shows. The phone and tablet must be on the same Wi-Fi or hotspot.</p>
@@ -3391,9 +3391,9 @@ async function devStart(id){if(!navigator.mediaDevices||!navigator.mediaDevices.
   camSet(st,'dev');$('devst').textContent='✓ '+(now?devName(now):'Camera')+' is on';return true}
  catch(e){if(my!==DEV.n)return false;const n=e&&e.name;$('devst').textContent=n==='NotAllowedError'?!IOS?'The camera is not allowed. Tap the camera or lock sign near the address of this page, choose Allow, then try again.':'The camera is not allowed. Close the app, open it again and tap Allow. If it does not ask, open the iPad or iPhone Settings, then Apps, Safari, Camera, and choose Ask or Allow.':n==='NotReadableError'||n==='AbortError'?'Another app is using the camera. Close it and try again.':n==='NotFoundError'||n==='OverconstrainedError'?'This camera was not found. Plug it in again and try.':'The camera did not start. Try again.';camUI();if(!$('camdlg').classList.contains('on'))toast('The camera did not start. See Webcam setup',3000);return false}}
 /* USB webcam in Chrome on Android. Chrome does not give it to pages, so the AURIX Board Lite app on the same device reads it
-   (ChromeCamService.java) and this page takes the pictures from 127.0.0.1 with a key that it made itself. Switched on by ?usb=1. */
+   (ChromeCamService.java) and this page takes the pictures from 127.0.0.1 with a key that it made itself. ?usb=0 switches it off on a device, ?usb=1 on again. */
 const BURL='http://127.0.0.1:47653';let USBAPP=false;
-try{const q=new URLSearchParams(location.search);if(q.get('usb')==='1')localStorage.aurixUsbApp=1;if(q.get('usb')==='0')delete localStorage.aurixUsbApp;USBAPP=!APK&&/Android/i.test(navigator.userAgent)&&!!localStorage.aurixUsbApp;BRG.key=localStorage.aurixUsbKey||''}catch(e){}
+try{const q=new URLSearchParams(location.search);USBAPP=!APK&&/Android/i.test(navigator.userAgent);if(q.get('usb')==='1')delete localStorage.aurixUsbOff;if(q.get('usb')==='0')localStorage.aurixUsbOff=1;if(localStorage.aurixUsbOff)USBAPP=false;BRG.key=localStorage.aurixUsbKey||''}catch(e){}
 /* an older Chrome throws on the word 'loopback', and does not need it */
 const BSPACE=(()=>{try{new Request(BURL,{targetAddressSpace:'loopback'});return{targetAddressSpace:'loopback'}}catch(e){return{}}})();
 const brgSay=t=>{$('devst').textContent=t};
@@ -3404,7 +3404,10 @@ const brgErr={none:'No webcam found on the USB port. Check the cable and the OTG
 function brgStop(keep){BRG.n++;const was=BRG.on;BRG.on=false;if(was&&!keep)brgGet('/stop',1500).catch(()=>{});if(RC.kind!=='brg')return;RC.st.getTracks().forEach(t=>t.stop());RC.st=null;RC.kind='';BRG.cv=null;$('recprev').srcObject=null;camOverlay();camUI()}
 /* already on in the app: take it without opening the app */
 async function brgQuiet(){if(BRG.on||!BRG.key)return false;const a=await brgAsk();if(a&&a!=='granted')return false;try{const j=await brgState(1200);if(j.state==='live'){brgRun();return true}}catch(e){}return false}
-async function brgStart(){if(BRG.on)return;brgSay('Connecting…');if(await brgQuiet())return;if(await brgAsk()==='denied')return brgSay(BRGNO);
+async function brgStart(){if(BRG.on)return;$('devget').style.display='none';brgSay('Connecting…');if(await brgQuiet())return;
+ /* the few devices that give the webcam to Chrome need no app */
+ const own=(await devList()).filter(d=>devKind(d)==='usb').pop();if(own)return devStart(own.deviceId);
+if(await brgAsk()==='denied')return brgSay(BRGNO);
  BRG.key=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.aurixUsbKey=BRG.key}catch(e){}
  brgSay('Opening the app. Tap Start webcam there. If Chrome then asks about apps on this device, tap Allow.');const my=++BRG.n;
  location.href='intent://chrome?key='+BRG.key+'#Intent;scheme=aurixlite;package=com.rsaurix.boardlite;S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+'?noapp=1')+';end';
@@ -3438,7 +3441,7 @@ if(!APK){$('devp').hidden=false;$('devwired').onclick=()=>USBAPP?brgStart():devW
  camV.setAttribute('playsinline','');camV.setAttribute('muted','');camV.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:0';document.body.append(camV);
  if(!('filter'in CanvasRenderingContext2D.prototype))document.querySelector('#camtb [data-ct=adj]').style.display='none';
  $('devgo').onclick=()=>devStart($('devsel').hidden?undefined:$('devsel').value||undefined);$('devstop').onclick=()=>{if(RC.kind==='brg'){brgStop();$('devst').textContent='Webcam is off'}else devStop()};$('devsel').onchange=e=>devStart(e.target.value);
- if(/[?&]noapp=1/.test(location.search)){history.replaceState(null,'',location.pathname);if(USBAPP)setTimeout(()=>{camOpen();brgSay('A USB webcam in Chrome needs the newest AURIX Board Lite app on this device. Install it, then tap Wired camera.')},900)}
+ if(/[?&]noapp=1/.test(location.search)){history.replaceState(null,'',location.pathname);if(USBAPP)setTimeout(()=>{camOpen();brgSay('A USB webcam in Chrome needs the newest AURIX Board Lite app on this device. Install it, then tap Wired camera.');$('devget').style.display='inline-flex'},900)}
  if(USBAPP&&RS.brg&&RS.show==='always')setTimeout(()=>{if(!RC.st)brgQuiet()},1500);
  /* a webcam that is plugged in while the camera is on takes over */
  navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',async()=>{const old=new Set(DEV.list.map(d=>d.label)),had=DEV.list.length,t=devNow(),L=await devList();if(t){const c=L.find(d=>d.label===t.label);if(c)$('devsel').value=c.deviceId}
