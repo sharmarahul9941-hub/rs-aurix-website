@@ -3394,8 +3394,10 @@ async function devStart(id){if(!navigator.mediaDevices||!navigator.mediaDevices.
    (ChromeCamService.java) and this page takes the pictures from 127.0.0.1 with a key that it made itself. Switched on by ?usb=1. */
 const BURL='http://127.0.0.1:47653';let USBAPP=false;
 try{const q=new URLSearchParams(location.search);if(q.get('usb')==='1')localStorage.aurixUsbApp=1;if(q.get('usb')==='0')delete localStorage.aurixUsbApp;USBAPP=!APK&&/Android/i.test(navigator.userAgent)&&!!localStorage.aurixUsbApp;BRG.key=localStorage.aurixUsbKey||''}catch(e){}
+/* an older Chrome throws on the word 'loopback', and does not need it */
+const BSPACE=(()=>{try{new Request(BURL,{targetAddressSpace:'loopback'});return{targetAddressSpace:'loopback'}}catch(e){return{}}})();
 const brgSay=t=>{$('devst').textContent=t};
-function brgGet(path,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(BURL+path+(path.includes('?')?'&':'?')+'key='+BRG.key,{cache:'no-store',credentials:'omit',targetAddressSpace:'loopback',signal:c.signal}).finally(()=>clearTimeout(t))}
+function brgGet(path,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(BURL+path+(path.includes('?')?'&':'?')+'key='+BRG.key,{cache:'no-store',credentials:'omit',...BSPACE,signal:c.signal}).finally(()=>clearTimeout(t))}
 const brgState=async ms=>{const q=await brgGet('/state',ms);if(q.status!==200)throw new Error(q.status);return q.json()};
 async function brgAsk(){for(const name of['loopback-network','local-network-access'])try{return(await navigator.permissions.query({name})).state}catch(e){}return''}
 const brgErr={none:'No webcam found on the USB port. Check the cable and the OTG adapter, then tap Wired camera.',denied:'The USB permission was not given. Tap Wired camera and then OK.',unplugged:'The webcam was unplugged. Plug it in and tap Wired camera.',nopicture:'The webcam sends no picture. Use a hub with a charger, or plug it in again.'};
