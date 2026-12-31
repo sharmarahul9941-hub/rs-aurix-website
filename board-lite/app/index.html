@@ -3677,8 +3677,10 @@ async function devStart(id){if(!navigator.mediaDevices||!navigator.mediaDevices.
  catch(e){if(my!==DEV.n)return false;const n=e&&e.name;$('devst').textContent=n==='NotAllowedError'?!IOS?'The camera is not allowed. Tap the camera or lock sign near the address of this page, choose Allow, then try again.':'The camera is not allowed. Close the app, open it again and tap Allow. If it does not ask, open the iPad or iPhone Settings, then Apps, Safari, Camera, and choose Ask or Allow.':n==='NotReadableError'||n==='AbortError'?'Another app is using the camera. Close it and try again.':n==='NotFoundError'||n==='OverconstrainedError'?'This camera was not found. Plug it in again and try.':'The camera did not start. Try again.';camUI();if(!$('camdlg').classList.contains('on'))toast('The camera did not start. See Webcam setup',3000);return false}}
 /* USB webcam in Chrome on Android. Chrome does not give it to pages, so the AURIX Board Lite app on the same device reads it
    (ChromeCamService.java) and this page takes the pictures from 127.0.0.1 with a key that it made itself. ?usb=0 switches it off on a device, ?usb=1 on again. */
-const BURL='http://127.0.0.1:47653';let USBAPP=false;
-try{const q=new URLSearchParams(location.search);USBAPP=!APK&&/Android/i.test(navigator.userAgent);if(q.get('usb')==='1')delete localStorage.aurixUsbOff;if(q.get('usb')==='0')localStorage.aurixUsbOff=1;if(localStorage.aurixUsbOff)USBAPP=false;BRG.key=localStorage.aurixUsbKey||''}catch(e){}
+const BURL='http://127.0.0.1:47653';let USBAPP=false,USBOFF=false;
+/* with "Desktop site" on (usual on tablets) Chrome on Android calls itself a Linux computer; the touch screen and the names of the cameras give it away */
+const DROID=()=>{const u=navigator.userAgent;return /Android/i.test(u)||/Linux/.test(u)&&!/CrOS/.test(u)&&navigator.maxTouchPoints>0};
+try{const q=new URLSearchParams(location.search);USBAPP=!APK&&DROID();if(q.get('usb')==='1')delete localStorage.aurixUsbOff;if(q.get('usb')==='0')localStorage.aurixUsbOff=1;if(localStorage.aurixUsbOff){USBAPP=false;USBOFF=true}BRG.key=localStorage.aurixUsbKey||''}catch(e){}
 /* an older Chrome throws on the word 'loopback', and does not need it */
 const BSPACE=(()=>{try{new Request(BURL,{targetAddressSpace:'loopback'});return{targetAddressSpace:'loopback'}}catch(e){return{}}})();
 const brgSay=t=>{$('devst').textContent=t};
@@ -3728,8 +3730,9 @@ async function devWired(){const M=navigator.mediaDevices;if(!M||!M.getUserMedia)
  let L=await devList();if(!L.length){if(!await devStart())return false;L=await devList()}
  const own=/integrated|built-?in|facetime|internal/i,c=L.filter(d=>devKind(d)==='usb'&&!own.test(d.label)).pop();
  if(c){if(devNow()&&devNow().label===c.label){say('✓ '+devName(c)+' is on');return true}return devStart(c.deviceId)}
+ if(!USBOFF&&L.some(d=>/facing (front|back)/i.test(d.label))){USBAPP=true;return brgStart()}
  const seen=L.map(devName).filter((x,i,a)=>a.indexOf(x)===i).join(', '),U=navigator.userAgent;
- say((/Android/i.test(U)?'Browsers on Android phones and tablets usually do not give a USB webcam to web pages. A USB webcam works in the browser on a computer or a USB-C iPad.':/iPhone/.test(U)?'iPhone does not support a USB webcam. Use Start camera for its own camera.':IOS?'No USB webcam found. It needs a USB-C iPad with iPadOS 17 or newer. Unplug the webcam, plug it in again and tap Wired camera. If it still does not show, use a hub with a charger connected.':'No USB webcam found. Plug it in again, close other apps that use it, then click Wired camera.')+(seen?' This browser shows: '+seen+'.':''));return false}
+ say((DROID()?'Browsers on Android phones and tablets usually do not give a USB webcam to web pages. A USB webcam works in the browser on a computer or a USB-C iPad.':/iPhone/.test(U)?'iPhone does not support a USB webcam. Use Start camera for its own camera.':IOS?'No USB webcam found. It needs a USB-C iPad with iPadOS 17 or newer. Unplug the webcam, plug it in again and tap Wired camera. If it still does not show, use a hub with a charger connected.':'No USB webcam found. Plug it in again, close other apps that use it, then click Wired camera.')+(seen?' This browser shows: '+seen+'.':''));return false}
 if(!APK){$('devp').hidden=false;$('devwired').onclick=()=>USBAPP?brgStart():devWired();$('droidhd').hidden=true;$('droidhd').style.display='none';$('droidp').hidden=true;
  /* Safari gives pictures only from a video that is part of the page */
  camV.setAttribute('playsinline','');camV.setAttribute('muted','');camV.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:0';document.body.append(camV);
