@@ -3230,10 +3230,10 @@ bBoot();
 /* ================= webcam (DroidCam) ================= */
 const RS=(()=>{try{return JSON.parse(localStorage.getItem('aurixRec')||'{}')}catch(e){return{}}})();
 const rsSave=()=>{try{localStorage.setItem('aurixRec',JSON.stringify(RS))}catch(e){}};
-const RC={st:null,kind:'',key:''};
+const RC={st:null,kind:'',key:''},BRG={on:false,cv:null,n:0,key:''};
 const camV=document.createElement('video');camV.muted=true;camV.playsInline=true;camV.autoplay=true;camV.disablePictureInPicture=true;
 if(!['circle','poly','full'].includes(RS.shape))RS.shape='circle';if(RS.mir===undefined)RS.mir=false;
-function camSet(st,kind){RC.st=st;RC.kind=kind;CAMX.fresh=true;camV.srcObject=kind==='droid'?null:st;if(kind!=='droid')camV.play().catch(()=>{});$('recprev').srcObject=st;$('recprev').play().catch(()=>{});camUI();setTimeout(camOverlay,0)}
+function camSet(st,kind){RC.st=st;RC.kind=kind;CAMX.fresh=true;camV.srcObject=kind==='droid'||kind==='brg'?null:st;if(kind!=='droid'&&kind!=='brg')camV.play().catch(()=>{});$('recprev').srcObject=st;$('recprev').play().catch(()=>{});camUI();setTimeout(camOverlay,0)}
 function camMirrorUI(){const m=!!RS.mir,sh=RS.shape;$('recprev').style.transform=m?'scaleX(-1)':'';$('recprev').style.borderRadius=sh==='circle'?'50%':'14px';
  $('recprev').style.clipPath=sh==='poly'?({tri:'polygon(50% 0,100% 100%,0 100%)',pent:'polygon(50% 0,97.5% 34.5%,79.4% 90.5%,20.6% 90.5%,2.5% 34.5%)',hex:'polygon(100% 50%,75% 93.3%,25% 93.3%,0 50%,25% 6.7%,75% 6.7%)'}[RS.poly||'hex']):'';
  $('recprev').style.aspectRatio=sh==='full'?'auto':'1';$('recprev').style.height=sh==='full'?'auto':'';$('recprev').style.objectFit=sh==='full'?'contain':'cover'}
@@ -3244,14 +3244,14 @@ document.querySelectorAll('.cseg[data-for]').forEach(b=>b.addEventListener('clic
  if(b.dataset.for==='recshape')RS.shape=x.dataset.v;else RS.show=x.dataset.v;rsSave();segSync();camMirrorUI();camOverlay()}));
 $('camir').onclick=()=>{RS.mir=!RS.mir;rsSave();segSync();camMirrorUI()};
 $('dcstop').onclick=()=>{droidStopJS();$('dcst').textContent='Disconnected'};
-function camOpen(){open('camdlg');if(!APK){camUI();camOverlay();if(!RC.st&&RS.dev)devStart();return}droidPanel();camUI();camOverlay();if(!DRD.on&&RS.droid&&droidOK())droidConnect()}
+function camOpen(){open('camdlg');if(!APK){camUI();camOverlay();if(!RC.st)RS.brg&&USBAPP?brgQuiet():RS.dev&&devStart();return}droidPanel();camUI();camOverlay();if(!DRD.on&&RS.droid&&droidOK())droidConnect()}
 new MutationObserver(()=>camOverlay()).observe(document.body,{attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>camOverlay()).observe($('camdlg'),{attributes:true,attributeFilter:['class']});
 /* ---------- camera overlay: one processed picture for the screen and the video ---------- */
 const CAMX={fresh:true,key:'',ready:false,raf:0,work:document.createElement('canvas'),mask:document.createElement('canvas'),tmp:document.createElement('canvas'),seg:null,segState:'',lastSeg:0,aspect:1};
 function camCfg(){RS.cbox=RS.cbox||{x:.74,y:.6,w:.2};RS.crop=RS.crop||{l:0,r:0,t:0,b:0};RS.flt=RS.flt||{mode:'none',key:'green',color:'#00b140',tol:45,blur:12};return RS}
 function fitRect(){const r=cv.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),w=W*k,h=H*k;return{x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h}}
-function camSrc(){return RC.kind==='droid'&&DRD.cv&&DRD.got?DRD.cv:camV}
+function camSrc(){return RC.kind==='brg'&&BRG.cv?BRG.cv:RC.kind==='droid'&&DRD.cv&&DRD.got?DRD.cv:camV}
 function camSrcWH(){const e=camSrc();return e===camV?[camV.videoWidth,camV.videoHeight]:[e.width,e.height]}
 function camSrcRect(){const[vw0,vh0]=camSrcWH(),vw=vw0||16,vh=vh0||9,c=camCfg().crop;let sx=vw*c.l,sy=vh*c.t,sw=Math.max(8,vw*(1-c.l-c.r)),sh=Math.max(8,vh*(1-c.t-c.b));
  if(RS.shape!=='full'){const q=Math.min(sw,sh);sx+=(sw-q)/2;sy+=(sh-q)/2;sw=sh=q}return{sx,sy,sw,sh}}
@@ -3287,7 +3287,7 @@ function camPlace(keep){const pv=$('campv'),fr=fitRect(),b=camCfg().cbox,a=CAMX.
  if(h>fr.h*.9){h=fr.h*.9;w=h*a;b.w=w/fr.w}b.x=Math.max(0,Math.min(1-b.w,b.x));b.y=Math.max(0,Math.min(1-h/fr.h,b.y));
  const L=fr.x+b.x*fr.w-4,T=fr.y+b.y*fr.h-4,Wd=w+8,Hd=h+8;if(!keep||Math.abs(parseFloat(pv.style.width)-Wd)>.5||Math.abs(parseFloat(pv.style.left)-L)>.5||Math.abs(parseFloat(pv.style.height)-Hd)>.5){pv.style.left=L+'px';pv.style.top=T+'px';pv.style.width=Wd+'px';pv.style.height=Hd+'px';camTbPlace()}const tr=RS.crot?`rotate(${RS.crot}deg)`:'';if(pv.style.transform!==tr)pv.style.transform=tr}
 function camOverlay(){const pv=$('campv'),show0=!!RC.st&&!document.body.classList.contains('nmode')&&(RS.show==='always'||((RS.show||'teach')==='teach'&&TEACH)||$('camdlg').classList.contains('on'));const show=show0&&!RS.cmin;camMinUI(show0&&!!RS.cmin);pv.hidden=!show;
- if(!show){camSel(false);cancelAnimationFrame(CAMX.raf);CAMX.raf=0;if(RC.kind==='dev'&&RS.show==='off'&&!$('camdlg').classList.contains('on'))devStop();return}
+ if(!show){camSel(false);cancelAnimationFrame(CAMX.raf);CAMX.raf=0;if(RC.kind==='dev'&&RS.show==='off'&&!$('camdlg').classList.contains('on'))devStop();if(RC.kind==='brg'&&RS.show==='off'&&!$('camdlg').classList.contains('on'))brgStop();return}
  camPlace();camLoopStart()}
 function camSel(on){const pv=$('campv');pv.classList.toggle('sel',!!on);$('camtb').hidden=!on;if(!on)$('campop').hidden=true;if(on)camTbPlace()}
 function camTbPlace(){const tb=$('camtb');if(tb.hidden)return;const r=$('campv').getBoundingClientRect(),tw=tb.offsetWidth||300,th=tb.offsetHeight||46;let L=r.left+r.width/2-tw/2,T=r.top-th-64;if(T<8)T=r.bottom+14;L=Math.max(8,Math.min(innerWidth-tw-8,L));T=Math.min(innerHeight-th-8,T);tb.style.left=L+'px';tb.style.top=T+'px';
@@ -3380,16 +3380,48 @@ async function devList(){let L=[];try{L=(await navigator.mediaDevices.enumerateD
 const devNow=()=>RC.kind==='dev'&&RC.st?RC.st.getVideoTracks()[0]:null;
 function devStop(){DEV.n++;if(RC.kind!=='dev')return;RC.st.getTracks().forEach(t=>{t.onended=null;t.stop()});RC.st=null;RC.kind='';camV.srcObject=null;$('recprev').srcObject=null;$('devst').textContent='';camOverlay();camUI()}
 async function devStart(id){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('devst').textContent='This browser does not give the camera. '+(IOS?'Open the app in Safari.':'Open rsaurix.live in Chrome or Edge.');return false}
- devStop();const my=++DEV.n;$('devst').textContent='Starting the camera…';const size={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}};
+ brgStop();devStop();const my=++DEV.n;$('devst').textContent='Starting the camera…';const size={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}};
  const want=async v=>navigator.mediaDevices.getUserMedia({video:{...size,...v},audio:false});
  try{let st=await want(id?{deviceId:{exact:id}}:{facingMode:'user'});
   /* names of the cameras come only after permission; go back to the one used last time */
   const L=await devList();if(!id&&RS.dev){const d=L.find(x=>x.label===RS.dev),t=st.getVideoTracks()[0];if(d&&t.label!==d.label){st.getTracks().forEach(x=>x.stop());st=await want({deviceId:{exact:d.deviceId}}).catch(()=>want({facingMode:'user'}))}}
   if(my!==DEV.n){st.getTracks().forEach(x=>x.stop());return false}
-  const t=st.getVideoTracks()[0];RS.dev=t.label||'front';if(!RS.show)RS.show='always';RS.cmin=false;rsSave();const now=L.find(d=>d.label===t.label);if(now)$('devsel').value=now.deviceId;
+  const t=st.getVideoTracks()[0];RS.dev=t.label||'front';RS.brg=0;if(!RS.show)RS.show='always';RS.cmin=false;rsSave();const now=L.find(d=>d.label===t.label);if(now)$('devsel').value=now.deviceId;
   t.onended=()=>{devStop();toast('Camera disconnected',2500);setTimeout(()=>devStart(),600)};
   camSet(st,'dev');$('devst').textContent='✓ '+(now?devName(now):'Camera')+' is on';return true}
  catch(e){if(my!==DEV.n)return false;const n=e&&e.name;$('devst').textContent=n==='NotAllowedError'?!IOS?'The camera is not allowed. Tap the camera or lock sign near the address of this page, choose Allow, then try again.':'The camera is not allowed. Close the app, open it again and tap Allow. If it does not ask, open the iPad or iPhone Settings, then Apps, Safari, Camera, and choose Ask or Allow.':n==='NotReadableError'||n==='AbortError'?'Another app is using the camera. Close it and try again.':n==='NotFoundError'||n==='OverconstrainedError'?'This camera was not found. Plug it in again and try.':'The camera did not start. Try again.';camUI();if(!$('camdlg').classList.contains('on'))toast('The camera did not start. See Webcam setup',3000);return false}}
+/* USB webcam in Chrome on Android. Chrome does not give it to pages, so the AURIX Board Lite app on the same device reads it
+   (ChromeCamService.java) and this page takes the pictures from 127.0.0.1 with a key that it made itself. Switched on by ?usb=1. */
+const BURL='http://127.0.0.1:47653';let USBAPP=false;
+try{const q=new URLSearchParams(location.search);if(q.get('usb')==='1')localStorage.aurixUsbApp=1;if(q.get('usb')==='0')delete localStorage.aurixUsbApp;USBAPP=!APK&&/Android/i.test(navigator.userAgent)&&!!localStorage.aurixUsbApp;BRG.key=localStorage.aurixUsbKey||''}catch(e){}
+const brgSay=t=>{$('devst').textContent=t};
+function brgGet(path,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(BURL+path+(path.includes('?')?'&':'?')+'key='+BRG.key,{cache:'no-store',credentials:'omit',targetAddressSpace:'loopback',signal:c.signal}).finally(()=>clearTimeout(t))}
+const brgState=async ms=>{const q=await brgGet('/state',ms);if(q.status!==200)throw new Error(q.status);return q.json()};
+async function brgAsk(){for(const name of['loopback-network','local-network-access'])try{return(await navigator.permissions.query({name})).state}catch(e){}return''}
+const brgErr={none:'No webcam found on the USB port. Check the cable and the OTG adapter, then tap Wired camera.',denied:'The USB permission was not given. Tap Wired camera and then OK.',unplugged:'The webcam was unplugged. Plug it in and tap Wired camera.',nopicture:'The webcam sends no picture. Use a hub with a charger, or plug it in again.'};
+function brgStop(keep){BRG.n++;const was=BRG.on;BRG.on=false;if(was&&!keep)brgGet('/stop',1500).catch(()=>{});if(RC.kind!=='brg')return;RC.st.getTracks().forEach(t=>t.stop());RC.st=null;RC.kind='';BRG.cv=null;$('recprev').srcObject=null;camOverlay();camUI()}
+/* already on in the app: take it without opening the app */
+async function brgQuiet(){if(BRG.on||!BRG.key)return false;const a=await brgAsk();if(a&&a!=='granted')return false;try{const j=await brgState(1200);if(j.state==='live'){brgRun();return true}}catch(e){}return false}
+async function brgStart(){if(BRG.on)return;brgSay('Connecting…');if(await brgQuiet())return;if(await brgAsk()==='denied')return brgSay(BRGNO);
+ BRG.key=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.aurixUsbKey=BRG.key}catch(e){}
+ brgSay('Opening the app. Tap Start webcam there. If Chrome then asks about apps on this device, tap Allow.');const my=++BRG.n;
+ location.href='intent://chrome?key='+BRG.key+'#Intent;scheme=aurixlite;package=com.rsaurix.boardlite;S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+'?noapp=1')+';end';
+ const end=Date.now()+180000;await new Promise(z=>setTimeout(z,1500));
+ while(my===BRG.n&&!BRG.on&&Date.now()<end){if(!document.hidden){try{const j=await brgState(60000);if(my!==BRG.n)return;if(j.state==='live')return brgRun();if(j.state==='error')return brgSay(brgErr[j.err]||'The webcam did not start. Plug it in again and tap Wired camera.')}catch(e){if(my!==BRG.n)return;if(await brgAsk()==='denied')return brgSay(BRGNO)}}
+  await new Promise(z=>setTimeout(z,600))}
+ if(my===BRG.n&&!BRG.on)brgSay('The webcam did not connect. Tap Wired camera to try again.')}
+const BRGNO='Chrome is not allowed to reach the app. Tap the sign near the address of this page, open Permissions, allow Apps on device, then tap Wired camera.';
+function brgRun(){devStop();brgStop(true);const my=++BRG.n,cv=document.createElement('canvas'),x=cv.getContext('2d');let seq=0,bad=0,first=true,cnt=0,t0=performance.now(),still=Date.now();BRG.on=true;
+ (async()=>{while(BRG.on&&my===BRG.n){
+  if(document.hidden){try{if(Date.now()-still>30000){still=Date.now();await brgState(3000)}}catch(e){}await new Promise(z=>setTimeout(z,500));continue}
+  try{const q=await brgGet('/frame?after='+seq,4000);if(my!==BRG.n)return;
+   if(q.status===200){seq=+q.headers.get('X-Frame')||seq+1;const bm=await createImageBitmap(await q.blob());if(my!==BRG.n)return;if(cv.width!==bm.width||cv.height!==bm.height){cv.width=bm.width;cv.height=bm.height}x.drawImage(bm,0,0);bm.close();CAMX.fresh=true;bad=0;still=Date.now();cnt++;
+    if(first){first=false;BRG.cv=cv;RS.brg=1;if(!RS.show)RS.show='always';RS.cmin=false;rsSave();$('devsel').hidden=true;camSet(cv.captureStream(30),'brg')}
+    const d=performance.now()-t0;if(d>1000){brgSay('✓ USB webcam is on • '+cv.width+'×'+cv.height+' • '+Math.round(cnt*1000/d)+' fps');cnt=0;t0=performance.now()}}
+   else if(q.status===204){if(Date.now()-still>3000){const j=await brgState(1500);if(j.state==='error'||j.state==='idle')return brgLost(brgErr[j.err]);still=Date.now()}}
+   else return brgLost()}
+  catch(e){if(my!==BRG.n)return;if(++bad>5)return brgLost();await new Promise(z=>setTimeout(z,300))}}})()}
+function brgLost(t){brgStop(true);t=t||'The webcam stopped. Tap Wired camera to connect it again.';brgSay(t);toast('Webcam disconnected. See Webcam setup',3500)}
 /* Wired camera: allow first (names come only then), then look for the USB webcam and start it, or say what the browser does show */
 async function devWired(){const M=navigator.mediaDevices;if(!M||!M.getUserMedia)return devStart();const say=t=>{$('devst').textContent=t};
  let L=await devList();if(!L.length){if(!await devStart())return false;L=await devList()}
@@ -3397,16 +3429,18 @@ async function devWired(){const M=navigator.mediaDevices;if(!M||!M.getUserMedia)
  if(c){if(devNow()&&devNow().label===c.label){say('✓ '+devName(c)+' is on');return true}return devStart(c.deviceId)}
  const seen=L.map(devName).filter((x,i,a)=>a.indexOf(x)===i).join(', '),U=navigator.userAgent;
  say((/Android/i.test(U)?'Browsers on Android phones and tablets usually do not give a USB webcam to web pages. A USB webcam works in the browser on a computer or a USB-C iPad.':/iPhone/.test(U)?'iPhone does not support a USB webcam. Use Start camera for its own camera.':IOS?'No USB webcam found. It needs a USB-C iPad with iPadOS 17 or newer. Unplug the webcam, plug it in again and tap Wired camera. If it still does not show, use a hub with a charger connected.':'No USB webcam found. Plug it in again, close other apps that use it, then click Wired camera.')+(seen?' This browser shows: '+seen+'.':''));return false}
-if(!APK){$('devp').hidden=false;$('devwired').onclick=devWired;$('droidhd').hidden=true;$('droidhd').style.display='none';$('droidp').hidden=true;
+if(!APK){$('devp').hidden=false;$('devwired').onclick=()=>USBAPP?brgStart():devWired();$('droidhd').hidden=true;$('droidhd').style.display='none';$('droidp').hidden=true;
  /* Safari gives pictures only from a video that is part of the page */
  camV.setAttribute('playsinline','');camV.setAttribute('muted','');camV.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:0';document.body.append(camV);
  if(!('filter'in CanvasRenderingContext2D.prototype))document.querySelector('#camtb [data-ct=adj]').style.display='none';
- $('devgo').onclick=()=>devStart($('devsel').hidden?undefined:$('devsel').value||undefined);$('devstop').onclick=devStop;$('devsel').onchange=e=>devStart(e.target.value);
+ $('devgo').onclick=()=>devStart($('devsel').hidden?undefined:$('devsel').value||undefined);$('devstop').onclick=()=>{if(RC.kind==='brg'){brgStop();$('devst').textContent='Webcam is off'}else devStop()};$('devsel').onchange=e=>devStart(e.target.value);
+ if(/[?&]noapp=1/.test(location.search)){history.replaceState(null,'',location.pathname);if(USBAPP)setTimeout(()=>{camOpen();brgSay('A USB webcam in Chrome needs the newest AURIX Board Lite app on this device. Install it, then tap Wired camera.')},900)}
+ if(USBAPP&&RS.brg&&RS.show==='always')setTimeout(()=>{if(!RC.st)brgQuiet()},1500);
  /* a webcam that is plugged in while the camera is on takes over */
  navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',async()=>{const old=new Set(DEV.list.map(d=>d.label)),had=DEV.list.length,t=devNow(),L=await devList();if(t){const c=L.find(d=>d.label===t.label);if(c)$('devsel').value=c.deviceId}
   const add=had&&L.find(d=>devKind(d)==='usb'&&!old.has(d.label));if(add&&devNow()&&await devStart(add.deviceId))toast('Webcam connected',2500)});
  document.addEventListener('visibilitychange',()=>{if(document.hidden||RC.kind!=='dev')return;const t=devNow();if(!t||t.readyState==='ended')devStart();else{camV.play().catch(()=>{});$('recprev').play().catch(()=>{})}});
- let was=false;new MutationObserver(()=>{const t=document.body.classList.contains('teach');if(t&&!was&&!RC.st&&RS.dev&&RS.show!=='off')devStart();was=t}).observe(document.body,{attributes:true,attributeFilter:['class']})}
+ let was=false;new MutationObserver(()=>{const t=document.body.classList.contains('teach');if(t&&!was&&!RC.st&&RS.show!=='off')RS.brg&&USBAPP?brgQuiet():RS.dev&&devStart();was=t}).observe(document.body,{attributes:true,attributeFilter:['class']})}
 
 /* iPad / Safari: stop Scribble, the magnifier and page gestures from cancelling a stroke midway */
 {const surf='#stage,#ocv,.npc,#nscroll,#campv,.mag,#spot,#mask';
