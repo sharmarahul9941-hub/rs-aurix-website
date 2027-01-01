@@ -1,7 +1,7 @@
 {
  "name": "AURIX Board Lite",
  "short_name": "Board Lite",
- "description": "A light whiteboard for maths teachers.",
+ "description": "A light whiteboard for every teacher.",
  "id": "/board-lite/app/",
  "start_url": "./",
  "scope": "./",
