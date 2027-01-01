@@ -1,4 +1,0 @@
-<!DOCTYPE html><meta name="robots" content="noindex"><title>Check</title><pre id="o">wait</pre><script>
-(async()=>{const o=[],A={Authorization:'Bearer none'},D='https://aurix-studio-b4ca9-default-rtdb.asia-southeast1.firebasedatabase.app';
-for(const[n,u,i]of[['google models','https://generativelanguage.googleapis.com/v1beta/openai/models',{headers:A}],['login db',D+'/staff.json',{}],['login service','https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyBE18VfekEjsq4RrRDfEXyXnuxV7tDTVWc',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}]])
-{try{const r=await fetch(u,i);o.push(n+': '+r.status+' '+(await r.text()).slice(0,130).replace(/\s+/g,' '))}catch(e){o.push(n+': BLOCKED')}document.getElementById('o').textContent=o.join('\n')+'\n'}document.getElementById('o').append('done')})()</script>
