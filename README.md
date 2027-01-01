@@ -13,3 +13,7 @@ The website updates in 1 to 10 minutes.
 ## Changing the website from the phone
 
 In the Teacher app open More, then Website. What is saved there is kept in Firebase and `web.js` puts it into the page. The text in `index.html` is the original, shown when nothing is changed or Firebase cannot be reached. Videos set in the app are used instead of `videos.txt`.
+
+## AURIX Studio
+
+`studio/app` is made from the Android app, do not edit it by hand. After a new Studio version: `python3 tools/make-studio.py <app/src/main/assets of the aurix-studio branch>`. The script stops if a line it changes is no longer there.

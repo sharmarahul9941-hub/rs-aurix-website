@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURIX Studio</title>
+<meta name="robots" content="noindex"><link rel="icon" href="logo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AURIX Studio"><meta name="theme-color" content="#1d4a38">
+<link rel="stylesheet" href="lib/katex.min.css">
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(lib/fonts/Poppins-Regular.ttf)}
+@font-face{font-family:Poppins;font-weight:500;src:url(lib/fonts/Poppins-Medium.ttf)}
+@font-face{font-family:Poppins;font-weight:700;src:url(lib/fonts/Poppins-Bold.ttf)}
+@font-face{font-family:Poppins;font-weight:500;font-style:italic;src:url(lib/fonts/Poppins-MediumItalic.ttf)}
+:root{color-scheme:light;--bg:#f4f7f5;--tint:#e8f1eb;--ink:#14211b;--soft:#51625a;--line:#d9e2dc;--field:#fff;--board:#1d4a38;--deep:#163a2c;--chalk:#ffe45c;--act:#1d4a38;--onact:#fff;--red:#b3161c;--warn:#fff3c4;--sh:0 1px 2px #14221b22,0 6px 18px #14221b14}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode]){color-scheme:dark;--bg:#0f1512;--tint:#1d2922;--ink:#eef4f0;--soft:#a9b8b0;--line:#2c3a32;--field:#18211c;--act:#ffe45c;--onact:#14211b;--red:#ff9a94;--warn:#3f3613;--sh:0 1px 2px #0006,0 6px 18px #0004}}
+:root[data-theme=dark]:not([data-mode]),:root[data-mode=dark]{color-scheme:dark;--bg:#0f1512;--tint:#1d2922;--ink:#eef4f0;--soft:#a9b8b0;--line:#2c3a32;--field:#18211c;--act:#ffe45c;--onact:#14211b;--red:#ff9a94;--warn:#3f3613;--sh:0 1px 2px #0006,0 6px 18px #0004}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Poppins,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}h2{font-size:26px}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover:not(:disabled){border-color:var(--act)}
+button.main{background:var(--act);color:var(--onact);border-color:var(--act)}button:disabled{opacity:.45;cursor:default}
+button.icon{width:44px;padding:0;border-color:transparent;background:none}button.icon:hover:not(:disabled){background:var(--tint)}
+.ic{width:20px;height:20px;flex:none}
+.tl{--c:#12805c;display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:13px;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c) 55%);background-color:var(--c);box-shadow:inset 0 -3px 0 #0003,inset 0 1.5px 0 #fff6,0 3px 7px #0003}.tl .ic{width:22px;height:22px;stroke-width:2.2}
+.fixed{display:flex;gap:10px;align-items:center;background:var(--tint);padding:4px 4px 4px 14px;border-radius:12px;margin:10px 0;font-size:14px}.fixed span{flex:1}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:80;background:#14211b;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 8px 30px #0006;max-width:min(560px,92vw);font-size:15px}
+input:not([type=checkbox],[type=range]),select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--field)}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#1d7a50}input[type=range]{width:100%;height:32px;accent-color:#1d7a50}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.ts-host{position:absolute;left:-9999px;top:0;font-size:100px;line-height:1.2;white-space:nowrap;visibility:hidden}.ts-host .katex{font-size:1em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grow{flex:1 1 0}.soft{color:var(--soft);font-size:14px}
+.flag{background:var(--warn);padding:10px 14px;border-radius:12px;margin:10px 0;font-size:14px}.flag button{margin:6px 8px 0 0}
+label{font-size:14px;color:var(--soft)}label>input,label>select,label>textarea{color:var(--ink);font-size:16px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:14px}
+.empty{text-align:center;padding:40px 16px;background:var(--tint);border-radius:18px}.empty>.ic{width:44px;height:44px;color:var(--soft)}.empty p{margin:8px auto 16px;max-width:44ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-v="home">
+<div id="toast" role="status" hidden></div>
+<style>
+body{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+#nav{background:var(--field);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+#nav .brand{display:flex;gap:11px;align-items:center;font-weight:700;font-size:19px;padding:2px 8px 18px;white-space:nowrap}
+#mLogo{display:none}@media(max-width:820px){#mLogo{display:block;margin:0 auto 12px;border-radius:17px;box-shadow:0 0 0 2px #fff3}}
+#nav button{justify-content:flex-start;background:none;border-color:transparent;gap:13px;min-height:54px;padding:6px 10px;white-space:nowrap;border-radius:16px}
+#nav button:hover{background:var(--tint);border-color:transparent}#nav button[aria-current=page]{background:var(--tint);font-weight:700}
+#nav #teach{margin-top:auto;background:var(--board);color:#fff}
+#saveNote{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar{display:flex;gap:10px;align-items:center;padding:12px max(2.5vw,16px)}
+#bar select{width:auto;max-width:300px;flex:0 1 300px;font-weight:500}#bar .icon{background:var(--field);border-color:var(--line)}
+@media(max-width:820px){body{display:block;padding-bottom:86px}#nav{position:fixed;inset:auto 0 0;height:auto;z-index:20;flex-direction:row;border:0;border-top:1px solid var(--line);padding:6px 4px max(6px,env(safe-area-inset-bottom));gap:0}#nav .brand,#nav #teach{display:none}#nav button{flex:1;flex-direction:column;justify-content:center;gap:4px;font-size:13px;padding:4px 0;min-height:62px;border-radius:14px}#nav .tl{width:34px;height:34px;border-radius:11px}#nav .tl .ic{width:19px;height:19px}#bar select{flex:1 1 50%}h2{font-size:22px}}
+@media(min-width:821px){#teach2{display:none}}
+</style>
+<style>
+#intro{position:fixed;inset:0;z-index:200;background:#1d4a38;color:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer}#intro::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 37px,#ffffff12 37px 38.5px)}
+#intro.bye{opacity:0;transition:opacity .35s}#intro .mid{position:relative;display:grid;justify-items:center;text-align:center;gap:18px;padding:20px}
+#intro .ring{position:relative;width:min(300px,78vw);aspect-ratio:1;display:grid;place-items:center}#intro .ring img{width:42%;height:auto;border-radius:24%;animation:inLogo .7s cubic-bezier(.2,1.5,.4,1) both}
+#intro .ring .tl{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:17px;transform:rotate(var(--a)) translateY(calc(min(300px,78vw)*-.43)) rotate(calc(var(--a)*-1));animation:inTile .6s calc(.45s + var(--n)*.07s) cubic-bezier(.2,1.3,.4,1) both}#intro .ring .tl .ic{width:27px;height:27px}
+#intro b{font-size:clamp(30px,8vw,46px);line-height:1.1;letter-spacing:.01em;animation:inUp .5s .6s both}#intro b em{font-style:normal;color:#ffe45c}#intro .mid span{color:#dcebe3;animation:inUp .5s .8s both}
+@keyframes inLogo{from{transform:scale(.2) rotate(-25deg);opacity:0}}@keyframes inTile{from{transform:rotate(calc(var(--a) - 70deg)) translateY(0) rotate(calc(70deg - var(--a))) scale(.2);opacity:0}}@keyframes inUp{from{transform:translateY(16px);opacity:0}}
+#tour{position:fixed;inset:0;z-index:150;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:max(26px,env(safe-area-inset-top)) max(4vw,16px) 0}#tour>div{max-width:980px;margin:auto}#tour header{display:flex;gap:16px;align-items:center;margin-bottom:22px}#tour header img{border-radius:18px}#tour h1{font-size:clamp(26px,5vw,38px)}
+#tour ul{list-style:none;margin:0;padding:0 0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}#tour li{display:flex;gap:14px;align-items:center;background:var(--field);border-radius:20px;box-shadow:var(--sh);padding:14px 16px;animation:inUp .4s calc(var(--n)*.06s) both}#tour li .tl{width:50px;height:50px;border-radius:16px}#tour li .tl .ic{width:27px;height:27px}#tour li b{display:block;line-height:1.3}#tour li span{font-size:14px;color:var(--soft);line-height:1.4;display:block}
+@media(max-width:700px){#tour ul{grid-template-columns:1fr 1fr;gap:10px}#tour li{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}#tour li .tl{width:42px;height:42px;border-radius:13px}#tour li b{font-size:15px}#tour li span{font-size:12.5px;line-height:1.35;margin-top:2px}#tour header{margin-bottom:14px}#tour header img{width:54px;height:54px;border-radius:15px}#tour ul{padding-bottom:12px}}
+@media(max-width:700px) and (max-height:800px){#tour{padding-top:14px}#tour header{margin-bottom:10px}#tour ul{gap:8px}#tour li{padding:9px 10px;gap:5px}#tour li .tl{width:34px;height:34px;border-radius:11px}#tour li .tl .ic{width:20px;height:20px}#tour li b{font-size:14px}#tour li span{font-size:12px}#tour footer{padding:8px 0 10px}}
+#tour footer{position:sticky;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);padding:14px 0 max(16px,env(safe-area-inset-bottom));display:flex;gap:10px}#tour footer button{flex:1;min-height:54px;font-size:17px}
+</style>
+<div id="intro" aria-hidden="true" hidden><div class="mid"><div class="ring"><img src="logo.png" alt=""></div><b>AURIX <em>Studio</em></b><span>Question page to class, in minutes</span></div></div>
+<div id="tour" role="dialog" aria-modal="true" aria-label="What AURIX Studio does" hidden><div><header><img src="logo.png" alt="" width="68" height="68"><div><h1>AURIX Studio</h1><p class="soft">Everything you can do here, at a glance</p></div></header><ul></ul><footer><button id="tourIn" hidden>Log in</button><button class="main" id="tourGo">Start</button></footer></div></div>
+<script>/* the opening shows at once, before the rest of the app has loaded */(()=>{const i=document.getElementById('intro');let s=1;try{s=localStorage.getItem('aurix-intro')}catch{}self.aurixFirst=!s;if(self.AurixNative||!s){i.hidden=false;self.aurixT0=performance.now()}})()</script>
+<nav id="nav" aria-label="Main">
+  <div class="brand"><img src="logo.png" alt="" width="46" height="46">AURIX Studio</div>
+  <button data-go="home"><i class="tl" style="--c:#12805c" data-ic="home"></i>Create</button>
+  <button data-go="list"><i class="tl" style="--c:#2766d8" data-ic="list"></i>Questions</button>
+  <button data-go="bank"><i class="tl" style="--c:#e07a14" data-ic="bank"></i>Bank</button>
+  <button data-go="test"><i class="tl" style="--c:#d63a3a" data-ic="test"></i>Tests</button>
+  <button data-go="out"><i class="tl" style="--c:#0c93a8" data-ic="down"></i>Download</button>
+  <button id="teach"><i class="tl" style="--c:#c99700" data-ic="grad"></i>Teaching Mode</button>
+</nav>
+<div id="app">
+<style>
+#work{background:var(--tint);padding:14px max(2.5vw,16px)}#prog{height:8px;border-radius:9px;background:var(--line);margin-top:10px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:#1d9a63;transition:width .3s}
+#jobs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#jobs:empty{display:none}#jobs span,#jobs button{font-size:14px;padding:5px 12px;border-radius:99px;border:1.5px solid var(--line);min-height:0;background:var(--field)}
+#jobs .done{background:var(--act);color:var(--onact);border-color:var(--act)}#jobs .fail{border-color:var(--red);color:var(--red);min-height:44px}
+#app>section{padding:26px max(2.5vw,16px) 60px;max-width:1320px}
+</style>
+<div id="bar"><select id="setPick" aria-label="Question set"></select><span id="saveNote" class="soft grow" role="status"></span><button id="teach2" class="icon" data-ic="grad" aria-label="Teaching Mode"></button><button id="acct" hidden><i></i><span></span></button><button id="mode" class="icon"></button><button id="settings" class="icon" data-ic="cog" aria-label="Settings" hidden></button></div>
+<div id="work" hidden aria-live="polite"><div class="row"><strong id="workMsg" class="grow"></strong><button id="stop" data-ic="stop">Stop</button><button id="workHide" class="icon" data-ic="x" aria-label="Close" hidden></button></div><div id="prog"><i></i></div><div id="jobs"></div></div>
+<p id="err" class="flag" role="alert" style="margin:14px max(2.5vw,16px) 0" hidden></p>
+
+<style>
+#drop{background:var(--board);color:#fff;border-radius:26px;padding:clamp(22px,3.4vw,40px) 20px;text-align:center;position:relative;overflow:hidden;box-shadow:var(--sh)}#drop>*{position:relative}
+#drop::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 37px,#ffffff17 37px 38.5px)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 36px}.tiles button{flex-direction:column;align-items:flex-start;text-align:left;gap:10px;padding:18px;border-radius:22px;border-color:transparent;box-shadow:var(--sh);justify-content:flex-start}.tiles .tl{width:54px;height:54px;border-radius:17px}.tiles .tl .ic{width:29px;height:29px}.tiles b{font-weight:700;display:block}.tiles span{font-size:14px;color:var(--soft);font-weight:400;line-height:1.4}
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}#tLec{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px}@media(max-width:600px){.tiles{gap:10px}.tiles button{padding:14px}.tiles .tl{width:46px;height:46px}}
+#drop.on{background:#27604a}#drop h1{font-size:clamp(28px,4vw,42px)}#drop>p{margin:10px auto 22px;max-width:52ch;color:#dcebe3}
+#drop .big{background:var(--chalk);border-color:var(--chalk);color:#14211b;font-size:18px;min-height:56px;padding:10px 26px}#drop .alt{background:#163a2c;border-color:#5d8d78;color:#fff;min-height:56px}
+.queue{display:grid;gap:10px;margin:20px auto 0;text-align:left;max-width:620px}.queue .f{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:10px;align-items:center;background:var(--deep);padding:8px 8px 8px 14px;border-radius:14px}
+#mk{max-width:620px;margin:16px auto 0}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{background:#163a2c;border-color:#5d8d78;color:#fff;min-height:52px}.seg button[aria-pressed=true]{background:var(--chalk);border-color:var(--chalk);color:#14211b;font-weight:700}#mkO{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px 18px;margin-top:14px;text-align:left}#mkO[hidden]{display:none}#mkO select{background:#0f2c21;border-color:#5d8d78;color:#fff}#mkO label{color:#fff}
+.bin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.bin .grow{flex:1 1 200px;min-width:0}.bin b,.bin .soft{display:block;overflow-wrap:anywhere}.bin .soft{font-size:14px}#binD{width:min(680px,94vw)}
+.queue b{overflow-wrap:anywhere;font-weight:500}.queue input{background:#0f2c21!important;border-color:#5d8d78!important;color:#fff}.queue button{color:#fff}.queue button:hover{background:#27604a!important}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;margin-top:14px}.sets .s{display:flex;align-items:center;border:1.5px solid transparent;background:var(--field);box-shadow:var(--sh);border-radius:18px;padding-right:6px}.sets .s.cur{border-color:var(--act)}
+.sets .o{flex:1;border:0;background:none;justify-content:flex-start;text-align:left;gap:14px;padding:14px}.sets .o span{display:block;overflow-wrap:anywhere}
+</style>
+<section data-s="home">
+  <div id="drop"><img id="mLogo" src="logo.png" alt="AURIX Studio" width="68" height="68">
+    <h1>Turn any question page into class material</h1>
+    <p>Typed PDF, book photo or handwritten notes, in Hindi, English or both.</p>
+    <div class="row" style="justify-content:center"><button class="big" id="pick" data-ic="upload">Choose PDF, PPT or photos</button><button class="alt" id="shoot" data-ic="cam">Take a photo</button></div>
+    <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+    <input type="file" id="file" accept="application/pdf,image/*,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint" multiple hidden>
+    <div class="queue" id="queue" hidden></div>
+    <div id="mk" hidden><div class="seg"><button id="mkQ" data-ic="list">Questions</button><button id="mkL" data-ic="notes">Lecture PPT</button></div>
+      <div id="mkO" hidden><label>Concept slides<select id="lMore"><option value="file">Only what is in my file</option><option value="more">Explain in a little more detail</option></select></label><label class="ck"><input id="lKeep" type="checkbox">Keep the order of my file</label><label class="ck"><input id="lRecap" type="checkbox">Formula recap at the end</label><label class="ck"><input id="lHome" type="checkbox">Homework at the end</label></div></div>
+    <div class="row" id="goRow" style="justify-content:center;margin-top:16px" hidden><button class="big" id="go" data-ic="spark"><span></span></button><button class="alt" id="clearQ">Clear</button></div>
+  </div>
+  <div class="tiles">
+    <button id="tLec"><i class="tl" style="--c:#b3150d" data-ic="notes"></i><div><b>Lecture PPT</b><span>Concept and question slides from a PDF, PPT or photos</span></div></button>
+    <button id="blank"><i class="tl" style="--c:#2766d8" data-ic="pen"></i><div><b>Type questions</b><span>Write your own, with maths</span></div></button>
+    <button data-go="test"><i class="tl" style="--c:#d63a3a" data-ic="test"></i><div><b>Make a test</b><span>Sets A to D with answer key</span></div></button>
+    <button data-go="test"><i class="tl" style="--c:#e07a14" data-ic="scan"></i><div><b>OMR and results</b><span>Print, scan, marks and ranks</span></div></button>
+    <button data-fmt="board"><i class="tl" style="--c:#12805c" data-ic="pres"></i><div><b>Board slides</b><span>Edit, PDF and PowerPoint</span></div></button>
+    <button data-fmt="pro"><i class="tl" style="--c:#0c93a8" data-ic="book"></i><div><b>Chapter book</b><span>Formulas, hints and solutions</span></div></button>
+    <button data-go="bank"><i class="tl" style="--c:#a65a2a" data-ic="search"></i><div><b>Question bank</b><span>Search everything you have read</span></div></button>
+    <button id="teach3"><i class="tl" style="--c:#c99700" data-ic="grad"></i><div><b>Teaching Mode</b><span>Full-screen board with a pen</span></div></button>
+    <button id="tBoard"><i class="tl" style="--c:#3f6b1f" data-ic="board"></i><div><b>Smart Board</b><span>Send this set to the board app</span></div></button>
+  </div>
+  <div class="row"><h2 style="flex:1 1 260px">Your question sets</h2><button id="impSets" data-ic="folder">Open set file</button><button id="expSets" data-ic="down">Save all to a file</button><input type="file" id="setFile" accept=".json,application/json" hidden></div>
+  <div class="sets" id="sets"></div><p style="margin-top:22px"><button id="binB" data-ic="trash"><span>Trash</span></button> <button id="tourB" data-ic="spark">What this app can do</button></p><p class="soft" id="where" style="margin-top:12px;font-size:15px"></p>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:start}
+.q{border:1.5px solid transparent;background:var(--field);box-shadow:var(--sh);border-radius:20px;padding:16px 18px 8px;margin-top:14px}.q.sel{border-color:var(--act)}
+.q .en{font-weight:500}.q .hi{color:var(--soft)}
+.q .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:2px 16px;margin:8px 0}.q .opts>div{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.q .opts .ok{font-weight:700;color:#1d7a50}:root[data-theme=dark] .q .opts .ok{color:#7fe0ad}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--tint)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;margin:6px -8px 0;border-top:1px solid var(--line);padding-top:4px}.acts .icon{width:auto;padding:0 10px;font-size:14px}
+.q img{max-width:220px;max-height:160px;background:#fff;padding:6px;display:block;margin:8px 0;border-radius:8px}
+.or{display:flex;gap:12px;align-items:center}.or .tl{width:38px;height:38px;border-radius:12px;flex:none}.or .tl .ic{width:20px;height:20px}.ot{flex:1;min-width:0;border:0!important;background:none!important;display:block;text-align:left;padding:4px 0;font-weight:500}.ot>span{display:block}.ot .mix{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ot .soft{font-size:14px;font-weight:400}.ol{margin-top:10px;padding:10px 16px 4px}.ol.head{border-left:7px solid #b3150d;margin-top:22px}.ol.head .ot{font-weight:700;font-size:18px}.lines{margin:8px 0 6px}.lines>div,.lines>b{display:block;padding:2px 0}.lbx{border:2px solid #9a4be0;border-radius:8px;padding:4px 12px;display:inline-block}.lt{border-collapse:collapse;margin:6px 0}.lt td{border:1px solid var(--line);padding:5px 12px}.sol{margin:8px 0}.sol summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}.sol .mix{padding:3px 0}
+.katex{font-size:1.08em}.mix{overflow-x:auto;overflow-y:hidden}
+.ed{display:grid;gap:10px;margin:10px 0}.ed .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+#pv{position:sticky;top:14px}#cvBox{max-height:72vh;overflow:auto;touch-action:pan-x pan-y;border-radius:14px;border:1px solid var(--line)}#cv{width:100%;height:auto;display:block;background:#1d4a38}
+.fmt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.fmt button{flex-direction:column;gap:7px;font-size:14px;padding:11px 4px;border-radius:18px;border-color:transparent;box-shadow:var(--sh)}.fmt button[aria-selected=true]{border-color:var(--act);background:var(--tint);font-weight:700}
+.pager span{white-space:nowrap}.pager{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}
+@media(max-width:1020px){.two{grid-template-columns:minmax(0,1fr)}#pv{position:static}body[data-v=list] #pv{display:none}}
+.ol .acts .icon:is([data-a=up],[data-a=down],[data-a=del],[data-a=show]){font-size:0;gap:0;width:44px;padding:0}.acts .icon:is([data-a=sol1],[data-a=recon]){font-weight:700;color:var(--act)}
+@media(max-width:560px){.fmt button{font-size:12.5px;padding:10px 2px}.acts .icon{font-size:0;gap:0;width:44px;padding:0}.acts .icon:is([data-a=sol1],[data-a=recon]){font-size:14px;gap:7px;width:auto;padding:0 10px}}
+</style>
+<section data-s="list out"><div class="flag row" id="trBar" style="margin:0 0 18px" hidden><span class="grow" id="trMsg" style="flex-basis:240px"></span><button id="trGo" data-ic="refresh" style="margin:0">Try again</button></div><div class="two">
+  <div id="listCol">
+    <div class="row"><h2 id="count" class="grow">Questions</h2><button id="undo" data-ic="undo" hidden>Undo</button><button id="shuffle" data-ic="shuffle">Shuffle</button><button id="add" data-ic="plus">Add</button></div>
+    <div class="row" style="margin-top:10px"><button id="olB" data-ic="list" hidden><span></span></button><button id="addH" data-ic="plus" hidden>Heading</button><button id="addC" data-ic="plus" hidden>Concept</button></div>
+    <p id="sample" class="soft" style="margin-top:6px">Sample questions, so you can see each format. They go when you read your first file.</p>
+    <div class="row" id="solveRow" style="margin-top:12px"><button class="main" id="solve" data-ic="spark"><span></span></button></div>
+    <div id="qs"></div>
+  </div>
+  <div id="pv">
+    <h2>Preview</h2>
+    <div class="fmt" role="tablist" id="tabs"></div>
+    <div id="cvBox"><canvas id="cv"></canvas></div>
+    <div class="pager"><button id="prev" class="icon" data-ic="left" aria-label="Previous"></button><span id="pos"></span><button id="next" class="icon" data-ic="right" aria-label="Next"></button><button id="xPg" data-ic="check" hidden><span></span></button><button id="zoomBt" aria-label="Back to normal size" hidden><span>100%</span> Fit</button></div>
+    <p id="over" class="flag" hidden>This slide has too much text for one board. Shorten it, or show one language only.</p>
+  </div>
+  <div id="opts">
+    <h2 id="optT">Download</h2>
+    <p id="optP" class="soft" style="margin:6px 0 14px"></p>
+    <div class="row"><button class="main onD" id="editSlides" data-ic="point">Edit slides</button><button class="main" id="dlPdf" data-ic="down">Download PDF</button><button class="main" id="dlPpt" data-ic="pres">Editable PPTX</button><button id="dlTap" class="onK" data-ic="laser">Tap sheet PDF with laser ring</button><button id="dlAx" class="onD" data-ic="board">Open in Smart Board</button><button id="dlNotes" class="onD" data-ic="notes">Class notes PDF</button></div>
+    <div class="grid" style="margin-top:14px"><label>What to export<select id="xMode"></select></label><label id="xRL" hidden><span id="xRT"></span><input id="xR" autocomplete="off" placeholder="1-3, 5"></label></div><p id="xMsg" class="soft" style="margin-top:6px" hidden></p>
+    <p id="dlMsg" role="status" class="soft" style="min-height:24px;margin-top:8px"></p>
+    <div class="grid" style="margin:10px 0 16px">
+      <label>Title on pages<input id="title" type="text"></label>
+      <label>Language<select id="lang"><option value="both">Hindi and English</option><option value="en">English only</option><option value="hi">Hindi only</option></select></label>
+      <label class="onQ">Question label<select id="qNo"><option value="n">Q.1, Q.2, Q.3</option><option value="q">Only Q.</option><option value="none">None</option></select></label>
+      <label class="onL">Solutions in<select id="solLang"><option>Hindi</option><option>English</option></select></label>
+      <label class="onA">Text size<select id="aSize"><option>8.5</option><option>9</option><option>9.5</option><option>10</option><option>11</option></select></label>
+      <label class="onT">Time<input id="time"></label><label class="onT">Marks per question<input id="marks" inputmode="decimal"></label><label class="onT">Negative marks<input id="neg" inputmode="decimal"></label>
+      <label class="onG">Board<select id="bTheme"><option value="green">Green</option><option value="black">Black</option><option value="white">White</option><option value="cream">Cream</option></select></label>
+      <label class="onB">Question side<select id="bPos"><option value="right">Right half</option><option value="left">Left half</option><option value="full">Full width</option></select></label>
+      <label class="onB">Text alignment<select id="bAlign"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label>
+      <label class="onB">Height on board<select id="bVert"><option value="top">Top</option><option value="middle">Middle</option></select></label>
+      <label class="onB">Text size<select id="bSize"><option>26</option><option>28</option><option>30</option><option>32</option><option>34</option><option>36</option><option>40</option></select></label>
+      <label class="onD">Equations in PPTX<select id="eq"><option value="eq">Editable in PowerPoint</option><option value="pic">Pictures</option></select></label>
+      <label class="onW" id="lBgL">Background<select id="lBg"><option value="black">Black</option><option value="blue">Dark blue</option><option value="green">Dark green</option><option value="white">White</option></select></label>
+      <label class="onW">Heading colour<select id="lBan"><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option><option value="purple">Purple</option><option value="orange">Orange</option></select></label>
+      <label class="onW">Options<select id="lOpt"><option value="list">One under another</option><option value="grid">Two in a row</option></select></label>
+      <label class="onW">Text size<select id="lSize"><option>34</option><option>38</option><option>42</option><option>46</option><option>50</option><option>56</option></select></label>
+      <label class="onB">First chalk line<input id="bTop" type="range" min="80" max="260"></label>
+      <label class="onB">Gap between lines<input id="bGap" type="range" min="34" max="80"></label>
+    </div>
+    <div class="grid onA"><label class="ck onK"><input id="key" type="checkbox">Answer key at the end</label><label class="ck onK"><input id="link" type="checkbox">Tap a question in the PDF to see its answer</label><label class="ck"><input id="aName" type="checkbox">RS AURIX name on pages</label><label class="ck" id="aLogoL"><input id="aLogo" type="checkbox">Logo watermark behind the text</label></div>
+    <div class="grid onW"><label class="ck"><input id="lLogo" type="checkbox">Logo in the corner</label><label class="ck"><input id="lMark" type="checkbox">Logo watermark in the centre</label><label class="ck"><input id="lRoom" type="checkbox">Keep the right side free for writing</label><label class="ck"><input id="lTint" type="checkbox">Maths in colour</label><label class="ck"><input id="lAns" type="checkbox">Answer on slide</label><label class="ck"><input id="lSol" type="checkbox">Add solution slides</label></div>
+    <div class="grid onB"><label class="ck"><input id="bSol" type="checkbox">Add solution slides</label><label class="ck"><input id="bAns" type="checkbox">Answer on slide</label><label class="ck"><input id="bLines" type="checkbox">Draw chalk lines</label></div>
+    <div class="row" style="margin-top:12px"><button id="shuffle2" data-ic="shuffle">Shuffle</button><button id="fml" class="onP" data-ic="sigma">Key formulas</button><button id="upLg" class="onW" data-ic="upload">Upload logo</button><button id="rmLg" data-ic="x" hidden>Remove my logo</button><button id="upBg" class="onW" data-ic="img">Upload background</button><button id="rmBg" data-ic="x" hidden>Remove my background</button><button id="upBoard" class="onB" data-ic="img">Use my board PNG</button><button id="upLogo" class="onA" data-ic="img">Add logo watermark</button><button id="rmImg" data-ic="x" hidden><span></span></button><input type="file" id="imgFile" accept="image/*" hidden></div>
+  </div>
+</div></section>
+
+<style>.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.pickq{display:flex;gap:12px}.pickq>input{margin-top:4px}.pickq>div{flex:1}#bankBar{position:sticky;bottom:12px;background:var(--act);color:var(--onact);border-radius:16px;padding:10px 16px;margin-top:16px}#bankBar button{color:var(--ink)}@media(max-width:820px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters>:first-child{grid-column:1/-1}#bankBar{bottom:84px}}</style>
+<section data-s="bank">
+  <div class="btabs" id="bankTabs" hidden><button id="mineB" data-ic="bank" aria-pressed="true">My questions</button><button id="comB" data-ic="users" aria-pressed="false">Common bank</button></div>
+  <div id="comList" hidden></div>
+  <div id="bankMine"><div class="row"><h2 class="grow" id="bankN">Question bank</h2><button id="dups" data-ic="layers" aria-pressed="false">Find duplicates</button></div>
+  <div class="filters"><label>Search<input id="bSearch" type="search" placeholder="Word, topic or formula"></label><label>Topic<select id="bTopic"></select></label><label>Level<select id="bLevel"><option value="">All levels</option><option value="E">Easy</option><option value="M">Medium</option><option value="H">Hard</option></select></label><label>Set<select id="bSet"></select></label></div>
+  <div id="bankList"></div>
+  <div class="row" id="bankBar" hidden><strong class="grow" id="bankSel"></strong><button id="bankNew" data-ic="plus">Make a set</button><button id="bankClr" data-ic="x">Clear</button></div></div>
+</section>
+
+<style>.tr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,84px) 44px;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}@media(max-width:560px){.tr{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}.tr>:first-child{grid-column:1/-1}}.paper{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--field);box-shadow:var(--sh);border-radius:16px;padding:12px 16px;margin-top:12px}</style>
+<section data-s="test">
+  <h2>Make a test</h2><p class="soft" style="margin:6px 0 16px">Questions come from your saved sets. A question with no level counts as Medium.</p>
+  <div id="testEmpty" class="empty" data-ic="test" hidden><p>Your bank is empty. Read a PDF first, then come back to build a test from it.</p><button class="main" data-go="home">Go to Create</button></div>
+  <div id="testForm">
+    <div class="grid"><label>Test name<input id="tName" value="Maths Test 1"></label><label>Time<input id="tTime" value="1 hour"></label><label>Marks per question<input id="tMarks" inputmode="decimal" value="4"></label><label>Negative marks<input id="tNeg" inputmode="decimal" value="1"></label></div>
+    <div id="tRows" style="margin-top:12px"></div>
+    <div class="row" style="margin:12px 0"><button id="tAdd" data-ic="plus">Add topic</button><strong id="tTotal" class="grow" style="text-align:right"></strong></div>
+    <div class="grid"><label>Papers<select id="tN"><option value="1">1 paper</option><option value="2">2 papers (A, B)</option><option value="3">3 papers (A, B, C)</option><option value="4">4 papers (A to D)</option></select></label><label>Each paper has<select id="tMode"><option value="same">Same questions, new order</option><option value="diff">Different questions</option></select></label></div>
+    <div class="grid"><label class="ck"><input type="checkbox" id="tOpt">Shuffle options too</label><label class="ck"><input type="checkbox" id="tUsed" checked>Skip questions used in earlier tests</label></div>
+    <button class="main" id="tMake" data-ic="spark" style="margin-top:12px">Make test</button><p id="tMsg" class="flag" role="alert" hidden></p>
+  </div>
+  <h2 style="margin-top:36px" id="tDone">Your tests</h2><div id="tests"></div>
+</section>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;margin-top:12px}.tbl th{font-weight:500;font-size:14px;color:var(--soft);text-align:left}.tbl th,.tbl td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}.tbl td.n,.tbl th.n{text-align:right}.tbl button{border:0;background:none;padding:4px 0;text-align:left;font-weight:500;justify-content:flex-start}
+.bars{display:grid;gap:12px;margin-top:14px}.bars .b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.bars i{grid-column:1/-1;height:12px;border-radius:9px;background:var(--tint);overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:var(--w);background:var(--c);border-radius:9px}
+.nums{display:flex;flex-wrap:wrap;gap:12px 34px;margin:18px 0}.nums b{display:block;font-size:30px;line-height:1.1}
+#rGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px;margin:12px 0}.rq{display:flex;align-items:center;gap:4px}.rq>span{width:30px;text-align:right;font-weight:500}.rq button{width:40px;min-height:40px;padding:0;border-radius:50%}.rq button.on{background:var(--act);color:var(--onact)}.rq button.good{background:#1d7a50;border-color:#1d7a50;color:#fff}.rq button.bad{background:#b3161c;border-color:#b3161c;color:#fff}.rq.look{background:var(--warn);border-radius:12px}
+@media(max-width:600px){.tbl .x{display:none}}
+</style>
+<section data-s="res">
+  <div class="row"><button class="icon" data-go="test" data-ic="left" aria-label="Back to tests"></button><h2 class="grow" id="rT">Results</h2></div>
+  <div class="row" style="margin-top:14px"><button class="main" id="rScan" data-ic="scan">Scan filled sheets</button><button id="rPrint" data-ic="print">OMR sheet PDF</button><button id="rAdd" data-ic="user">Enter by hand</button><button id="rCsv" data-ic="sheet">Result file</button><input type="file" id="rFile" accept="image/*" multiple hidden></div>
+  <p id="rMsg" class="soft" role="status" style="margin-top:10px"></p>
+  <div id="rBody"></div>
+</section>
+</div>
+
+<style>dialog{border:0;border-radius:20px;padding:24px;width:min(760px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog h2{margin-bottom:10px}dialog p{margin-bottom:16px}#cropCv{width:100%;touch-action:none;cursor:crosshair;display:block;margin:12px 0}#ask{width:min(440px,94vw)}#fmlBox label{display:block;margin-bottom:12px}
+#tm{position:fixed;inset:0;z-index:50;background:#0b1511;color:#fff;display:flex;flex-direction:column}#tmStage{flex:1;position:relative;min-height:0;overflow:hidden}#tmStage>canvas{position:absolute;touch-action:none}#tmCam{position:absolute;z-index:1;touch-action:none;cursor:move;user-select:none}#tmCam[hidden],#tmZoom[hidden]{display:none}#tmCam canvas{width:100%;height:100%;display:block}#tmCam i{display:none;position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #6cc4ff;margin:-11px}#tmCam i::after{content:'';position:absolute;inset:-14px}#tmCam.on{outline:2px dashed #6cc4ff}#tmCam.on i{display:block}#tmCam i:nth-of-type(1){left:0;top:0}#tmCam i:nth-of-type(2){right:0;top:0;cursor:nesw-resize}#tmCam i:nth-of-type(3){left:0;bottom:0;cursor:nesw-resize}#tmCam i:nth-of-type(4){right:0;bottom:0}#tmZoom{position:absolute;right:14px;top:14px;z-index:1;display:flex;align-items:center;gap:2px;padding:4px;border-radius:18px;background:#0b1511e8;border:1px solid #4a7362}#tmZoom b{min-width:58px;text-align:center}#tmZoom button{color:#fff;background:none;border-color:transparent;min-width:44px;padding:0 12px;font-size:18px}#tmPop.lf{left:8px;transform:none}#tmPop.rt{left:auto;right:8px;transform:none}#tmPop .ipr{display:grid;grid-template-columns:1fr 110px;gap:10px}#tmPop select{background:#0b1511;color:#fff;border-color:#37584a}#tmPop input[type=color]{width:80px;height:40px;padding:2px;min-height:0}
+#tmBar{display:flex;gap:6px;justify-content:center;align-items:center;padding:8px max(8px,env(safe-area-inset-left));flex-wrap:wrap}#tmBar button{background:none;border-color:transparent;color:#fff;width:46px;padding:0}#tmBar button:hover{background:#24382f}#tmBar [aria-pressed=true]{background:#2d5a47;border-color:var(--chalk)}#tmBar #tmAns{width:auto;padding:0 16px;background:var(--chalk);color:#14211b}#tm .dot{background:none;border-color:transparent;width:44px;padding:0}#tm .dot i{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1.5px #fff5}#tmCols{display:flex}#tmPos{min-width:60px;text-align:center}#tmBar button:disabled{opacity:.35}#tmBar [hidden]{display:none}#tmGo{display:flex;gap:6px;position:sticky;right:0}#tmBar #tmAll{width:auto;padding:0 14px;background:#24382f}#tmBar #tmAns{white-space:nowrap}#tmBar #tmLang{width:auto;min-width:46px;padding:0 10px;font-weight:600;white-space:nowrap;background:#24382f}#tmPop .shp strong{font-size:20px}
+#tmPop{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:2;width:min(440px,calc(100vw - 16px));max-height:70vh;overflow:auto;background:#14231c;border:1px solid #37584a;border-radius:20px;padding:16px;box-shadow:0 12px 40px #000a;display:grid;gap:12px}#tmPop[hidden]{display:none}@media(min-width:1000px){#tmPop[data-k=graph]{left:auto;right:2vw;transform:none}}#tmPop button{color:#fff;background:#24382f;border-color:transparent}#tmPop .dot{background:none}#tmPop [aria-pressed=true]{background:#2d5a47;border-color:var(--chalk)}#tmTry{width:100%;height:auto;border-radius:12px}
+#tmPop .rg{display:grid;grid-template-columns:92px 1fr 40px;align-items:center;gap:12px;color:#fff;margin:0;font-size:15px}#tmPop .rg output{text-align:right;font-variant-numeric:tabular-nums}#tmPop input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:9px;background:#37584a;margin:15px 0;padding:0;border:0;min-height:0}#tmPop input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--chalk);box-shadow:0 2px 6px #0008}#tmPop input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--chalk)}
+#tmPop .hue input{background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}#tmPop .rg:not(:has(output)){grid-template-columns:92px 1fr}#tmPop .pal{display:grid;grid-template-columns:repeat(5,1fr)}#tmPop .pal .dot{width:100%;min-height:48px}#tmPop .pal .dot i{width:32px;height:32px}#tmPop .mk{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#tmNew{width:44px;height:44px;border-radius:14px;box-shadow:0 0 0 2px #fff8}#tmPop .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.erd{height:130px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#1d4a38}#tmEr{border-radius:50%;border:2px solid #fffc;background:#fff3}
+#tmSel{position:absolute;z-index:1;display:flex;gap:2px;align-items:center;max-width:calc(100% - 12px);overflow-x:auto;padding:5px;border-radius:18px;background:#14231cf5;border:1px solid #4a7362;box-shadow:0 8px 26px #0009}#tmSel[hidden]{display:none}#tmSel button{flex:none;flex-direction:column;gap:2px;min-width:62px;min-height:52px;padding:5px 7px;font-size:13px;font-weight:400;color:#fff;background:none;border-color:transparent;border-radius:13px;white-space:nowrap}#tmSel button:hover{background:#2d5a47}#tmSel em{font-style:normal;font-size:15px;padding:0 12px;white-space:nowrap;color:#dfeae4}#tmPop textarea{background:#0b1511;color:#fff;border-color:#37584a;font-size:18px}
+@media(max-width:600px){#tmSel em{white-space:normal;min-width:120px;font-size:14px}}
+#tmClk{position:absolute;left:18px;bottom:18px;z-index:1;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 20px;border-radius:20px;background:#0b1511e8;border:2px solid #37584a;touch-action:none;cursor:move;user-select:none}#tmClk[hidden]{display:none}#tmClk b{font-size:clamp(30px,4.4vw,58px);line-height:1.1;font-variant-numeric:tabular-nums;min-width:2.6em;text-align:center}#tmClk button{color:#fff;background:none;border-color:transparent;width:46px;padding:0}#tmClk.low{border-color:#ffb45c;color:#ffb45c}#tmClk.end{background:#b3161c;border-color:#fff;color:#fff;animation:ck .5s steps(2) 6}@keyframes ck{50%{background:#5a0a0e}}@media(prefers-reduced-motion:reduce){#tmClk.end{animation:none}}#tmClk .ps{width:16px;height:18px;border:solid currentColor;border-width:0 5px}
+#tmPop .shp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#tmPop .shp button{min-height:56px;flex-direction:column;gap:3px;padding:7px 4px;font-size:14px}#tmPop .fx{color:#fff;font-size:15px}#tmPop .fx input{background:#0b1511;color:#fff;border-color:#37584a;font-size:20px}#tmPop .ex{display:flex;flex-wrap:wrap;gap:6px}#tmPop .ex button{min-height:40px;padding:4px 12px;font-size:15px;font-weight:400}#tmPop .big{background:var(--chalk);color:#14211b}#tmPop p{font-size:14px;margin:0}
+.btabs{display:flex;gap:8px;margin-bottom:18px}.btabs[hidden]{display:none}.btabs [aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act)}
+@media(max-height:520px){#tmBar{flex-wrap:nowrap;overflow-x:auto;gap:0;padding-block:4px;justify-content:flex-start}#tmBar>*{flex:none}#tmBar>:first-child{margin-left:auto}#tmGo{margin-right:auto}#tmBar button,#tmBar .dot{width:40px}#tmGo{background:#0b1511;padding-left:8px;box-shadow:-10px 0 12px #0b1511}#tmPop{max-height:calc(100vh - 68px);gap:8px;padding:12px}#tmPop input[type=range]{margin:9px 0}.erd{height:90px}}
+@media(max-width:1400px){#tmBar{gap:1px}}@media(max-width:600px){#tmBar{gap:2px}#tmBar button{width:42px}#tmCols{order:5}}
+</style>
+<style>
+#acct{gap:8px;padding:6px 12px;border-radius:99px;max-width:190px}#acct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#acct i{display:grid;position:relative}#acct i::after{content:"";position:absolute;right:-3px;bottom:-2px;width:10px;height:10px;border-radius:9px;border:2px solid var(--field);background:var(--dot,#0000)}#acct:not([data-st]) i::after{display:none}
+#acct[data-st=ok]{--dot:#1d9a63}#acct[data-st=send],#acct[data-st=wait]{--dot:#e0a100}#acct[data-st=off],#acct[data-st=stopped]{--dot:#d63a3a}
+@media(max-width:600px){#acct{padding:0 10px}#acct span{display:none}}
+#acD{width:min(560px,94vw)}#acD form{display:grid;gap:12px}#acD .pw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#acD .msg{min-height:22px;margin:0}#acD .msg.bad{color:var(--red)}
+#acD .me{display:flex;gap:14px;align-items:center;background:var(--tint);border-radius:18px;padding:14px;margin-bottom:14px;overflow-wrap:anywhere}#acD .acts{display:grid;gap:10px}#acD .acts button{justify-content:flex-start}
+#acD .fac{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;overflow-wrap:anywhere}#acD .fac.no{opacity:.7}#acD pre{white-space:pre-wrap;font:inherit;background:var(--tint);border-radius:14px;padding:14px;margin:0;user-select:text}
+</style>
+<dialog id="acD"><div id="acB"></div></dialog>
+<dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button class="main" id="askY"></button><button id="askN">Cancel</button></div></dialog>
+<dialog id="crop"><h2>Drag a box around the figure</h2><canvas id="cropCv"></canvas><div class="row"><button class="main" id="cropY" disabled>Use this figure</button><button id="cropN">Cancel</button></div></dialog>
+<dialog id="binD"><h2>Trash</h2><p class="soft">Restore puts a set or test back as it was. Nothing leaves the Trash by itself.</p><div id="binL"></div><p id="binM" class="soft" role="status"></p><div class="row" style="margin-top:14px"><button id="binE" data-ic="trash">Empty Trash</button><button id="binX" class="main">Close</button></div></dialog>
+<dialog id="rD"><h2 id="rDT">Student</h2><div class="grid"><label>Name<input id="rName" autocomplete="off"></label><label>Roll number<input id="rRoll" inputmode="numeric" autocomplete="off"></label><label id="rSetL">Paper set<select id="rSet"></select></label></div><p class="soft" id="rTip" style="margin:12px 0 0"></p><div id="rGrid"></div><div class="row"><button class="main" id="rSave">Save</button><button id="rClose">Cancel</button><strong id="rScore" class="grow" style="text-align:right"></strong><button id="rDel" class="icon" data-ic="trash" aria-label="Delete this result"></button></div></dialog>
+<dialog id="fmlD"><h2>Key formulas</h2><p class="soft">One formula per line, with maths between $ signs. They print under each topic heading in Chapter Pro.</p><div id="fmlBox"></div><div class="row"><button class="main" id="fmlY">Done</button><button id="fmlAI" data-ic="spark">Write with Claude</button><span id="fmlMsg" class="soft" role="status"></span></div></dialog>
+<dialog id="shD"><h2>Shuffle</h2><p id="shP"></p><div style="display:grid;gap:10px"><button class="main" id="shQ" data-ic="list">Shuffle questions</button><button class="main" id="shO" data-ic="shuffle">Shuffle options</button><button class="main" id="shB" data-ic="layers">Shuffle both</button><button id="shBack" data-ic="undo" hidden>Back to the original order</button><button id="shN">Cancel</button></div></dialog>
+<dialog id="setD"><h2>Settings</h2><div id="mineBox" hidden><p id="mineMsg" style="font-weight:700"></p><p class="soft">Pages go to Google’s Gemini service through the app’s own server. Nothing is stored there.</p><label class="tick" style="display:flex;flex-direction:row;gap:10px;align-items:center;margin:14px 0"><input type="checkbox" id="ownK" style="width:22px;height:22px;flex:none">Use my own API key instead</label></div><div id="keyBox"><p>With your own API key, AURIX Studio reads pages and writes solutions by itself. Make a key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and paste it here. OpenRouter and Claude keys also work. The key stays only in this browser.</p><label>API key<input id="apiKey" type="password" autocomplete="off" placeholder="Paste the key here"></label><p class="soft" id="keyKind" style="margin:6px 0 0"></p><label id="baseL" hidden style="margin-top:10px">Router address (base URL)<input id="aiBase" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/v1"></label><label id="modelL" hidden style="margin-top:10px">Model<select id="aiModel"></select></label><p class="soft" style="margin-top:8px">Your pages go straight to the service the key belongs to, and its limits and charges apply. Do not save a key on a shared computer.</p></div><p id="keyMsg" role="status" style="font-weight:700"></p><div class="row"><button class="main" id="setY">Save</button><button id="setF" hidden>Find the fastest free model</button><button id="setN">Close</button></div></dialog>
+<style>
+#se{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column}
+#seHead{display:flex;align-items:center;gap:8px;padding:8px max(12px,env(safe-area-inset-left))}#sePos{font-weight:700;flex:1;text-align:center}
+#seTools{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 10px}#seTools>div{display:flex;gap:2px;background:var(--field);box-shadow:var(--sh);border-radius:16px;padding:4px;flex:none}
+#seTools button{flex-direction:column;gap:2px;font-size:13px;font-weight:400;min-width:58px;min-height:52px;padding:5px 6px;border-color:transparent;background:none;border-radius:12px;white-space:nowrap}#seTools button:hover:not(:disabled){background:var(--tint)}#seTools button[aria-pressed=true]{background:var(--act);color:var(--onact)}
+#seTools .sw{min-width:40px;padding:0}#seTools .sw i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1.5px var(--line)}
+#seMain{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0}
+#seStage{position:relative;display:grid;place-items:center;touch-action:none;overflow:hidden;min-height:0}#seBox{position:relative;box-shadow:0 6px 30px #0005}#seCv{width:100%;height:100%;display:block}#seOv{position:absolute;inset:0}
+.bx{position:absolute;border:1.5px dashed transparent;border-radius:6px;cursor:move}.bx:hover{border-color:#39a0ff}.bx.on{border:2px solid #1f8fff;background:#1f8fff1a}.bx i{position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #1f8fff}.bx i::after{content:"";position:absolute;inset:-12px}.bx .sz{right:-11px;bottom:-11px;cursor:nwse-resize}.bx .wd{right:-11px;top:calc(50% - 10px);border-radius:5px;width:14px;cursor:ew-resize}
+#seMar{position:absolute;border:1.5px solid #1f8fff;background:#1f8fff22;pointer-events:none}
+#seSide{padding:8px 16px;overflow:auto}#seSide h3{margin-bottom:10px}#seText{min-height:150px}#seHid{display:grid;gap:8px;margin-top:14px}
+#seStrip{display:flex;gap:10px;overflow-x:auto;padding:10px 12px max(10px,env(safe-area-inset-bottom))}#seStrip button{flex:none;flex-direction:column;gap:3px;padding:5px;font-size:13px;border-radius:12px}#seStrip canvas{width:112px;height:63px;border-radius:6px}#seStrip [aria-current=true]{border-color:var(--act);background:var(--tint);font-weight:700}
+@media(min-width:821px) and (min-height:640px){#seTools{flex-wrap:wrap;overflow:visible}}
+@media(max-width:820px){#seMain{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#seSide{padding:6px 14px;max-height:30vh}#seText{min-height:74px}#seStrip canvas{width:84px;height:47px}#seSide h3{margin-bottom:4px;font-size:15px}}
+@media(max-height:520px){#seMain{grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:none}#seSide{max-height:none}#seStrip{display:none}#seTools button span{display:none}#seTools button{min-width:42px;min-height:44px}}
+</style>
+<div id="se" role="dialog" aria-label="Edit slides" hidden>
+  <div id="seHead"><button id="sePrev" class="icon" data-ic="left" aria-label="Previous slide"></button><span id="sePos"></span><button id="seNext" class="icon" data-ic="right" aria-label="Next slide"></button><button id="seDone" class="main" data-ic="check">Done</button></div>
+  <div id="seTools" role="toolbar" aria-label="Slide tools"></div>
+  <div id="seMain"><div id="seStage"><div id="seBox"><canvas id="seCv"></canvas><div id="seOv"></div><div id="seMar" hidden></div></div></div>
+    <aside id="seSide"><h3 id="seName"></h3><label id="seTL">Text<textarea id="seText" rows="5"></textarea></label><p id="seOver" class="flag" hidden>This slide is very full. Make a piece smaller, or hide one.</p><div id="seHid"></div></aside></div>
+  <div id="seStrip"></div>
+</div>
+<div id="tm" role="dialog" aria-label="Teaching Mode" hidden><div id="tmStage"><canvas id="tmBg"></canvas><canvas id="tmInk"></canvas><div id="tmClk" role="timer" hidden><b>0:00</b><button data-k="p"></button><button data-k="x" data-ic="x" aria-label="Remove timer"></button></div><div id="tmCam" role="img" aria-label="Webcam" hidden><canvas></canvas><i></i><i></i><i></i><i></i></div><div id="tmZoom" hidden><button data-z="-" aria-label="Smaller">−</button><b></b><button data-z="+" aria-label="Bigger">+</button><button data-z="0">Fit</button></div><div id="tmSel" role="toolbar" aria-label="Selection" hidden></div></div><div style="position:relative"><div id="tmPop" hidden></div><div id="tmBar"></div></div></div>
+
+<script src="lib/katex.min.js"></script>
+<script src="icons.js"></script>
+<script src="typeset.js"></script>
+<script src="omml.js"></script>
+<script src="graph.js"></script>
+<script src="omr.js"></script>
+<script src="outputs.js"></script>
+<script src="lecture.js"></script>
+<script src="web.js"></script>
+<script src="cloud.js"></script>
+<script src="native.js"></script>
+<script src="cam.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
