@@ -23,7 +23,7 @@ edit('index.html',[('<title>RS AURIX</title>','<title>RS AURIX: student login</t
  ("'delme'].includes(c.p) && onTab()","'delme'].includes(c.p) && (onTab() || WIDE.matches && !!S.role && c.p !== 'quiz')"),("here = ['thome', 'phome'].includes(c.p) ? 'home' : c.p,","here = ['thome', 'phome'].includes(c.p) ? 'home' : onTab() ? c.p : stack[1]?.p,"),
  (Y,"&origin=${location.origin}"),("'Same as phone'","'Same as device'",3),("Phone storage is full. This was not saved.","Storage of this browser is full. This was not saved."),
  ("${TEACHER ? '' : li('Class reminders', noteState() === 'on' ? 'On' : 'Off. Tap to turn on', 'noteon')}",''),
- ('JEE Mathematics with Rahul Sir','Learn with Rahul Sir'),('RS AURIX, version 5.2.10<br>','RS AURIX<br>'),
+ ('JEE Mathematics with Rahul Sir','Learn with Rahul Sir'),('RS AURIX, version 5.2.11<br>','RS AURIX<br>'),
  ('Your saved questions and results on this phone will be deleted.','Your saved questions in this browser will be deleted.')])
 edit('plus.js',[(Y,"&origin=${location.origin}"),("from the RS AURIX app.</p>","on RS AURIX.</p>")])
 edit('extra.js',[('Your account is open on another phone','Your account is open on another device'),('One account works on one phone at a time. If you use it here, it closes on the other phone.','One account works on one device at a time. If you use it here, it closes on the other one. You can switch any time.'),('Use on this phone','Use on this device'),('Check the time on your phone.','Check the time on your device.')])
