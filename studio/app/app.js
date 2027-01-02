@@ -14,14 +14,14 @@ const SAMPLE = [
 const clone = q => ({ ...q, ...(q.b ? { b: [...q.b] } : {}), o: [...(q.o || [])], steps: [...(q.steps || [])], ...(q.alt ? { alt: JSON.parse(JSON.stringify(q.alt)) } : {}), ...(q.sl ? { sl: JSON.parse(JSON.stringify(q.sl)) } : {}), ...(q.sh ? { sh: { ...q.sh } } : {}) });
 let qs = SAMPLE.map(clone), isSample = true, cur = null, sets = [], db = null, sample = null, assets = null, dl = null, setsLoaded = false;
 let pub = null, common = [], who = null, me = '', owner = false, home = ''; // home: 'cloud' own private space, 'device' this browser or phone
-let v = 'home', tab = 'board', page = 0, sel = 0, editing = null, undoBox = null, jobs = [], files = [], busy = false, ctl = null, booted = false;
+let v = 'home', tab = 'sheet', page = 0, sel = 0, editing = null, undoBox = null, jobs = [], files = [], busy = false, ctl = null, booted = false;
 const A = { board: null, logo: null }, brand = {};
 const S = { lang: 'both', title: 'Practice Questions', aSize: '9.5', bSize: '34', bTop: 130, bGap: 48, bLines: true, bAns: true, bSol: false, bTheme: 'green', bPos: 'right', bAlign: 'left', bVert: 'top', eq: 'eq', solLang: 'English', qNo: 'n', aName: true, aLogo: true, key: true, link: true, lSize: '46', lBg: 'black', lBan: 'red', lOpt: 'list', lLogo: true, lMark: true, lSol: false, lAns: false, lTint: true, lRoom: false, lMore: 'file', lKeep: false, lRecap: false, lHome: false, ...(lsGet('aurix-settings') || {}) };
 Object.defineProperty(S, 'lec', { get: () => tab === 'lecture', enumerable: true, configurable: true }); // the lecture look is on while its format is chosen
-const nQ = () => qs.filter(q => !q.lk).length, hasLk = () => qs.some(q => q.lk), isBd = () => tab === 'board' || tab === 'lecture', bdTab = () => tab === 'lecture' || hasLk() ? 'lecture' : 'board';
+const nQ = () => qs.filter(q => !q.lk).length, hasLk = () => qs.some(q => q.lk), isBd = () => tab === 'board' || tab === 'lecture', bdTab = () => 'lecture';
 if (!lsGet('aurix-sol-en')) { S.solLang = 'English'; lsSet('aurix-sol-en', 1); } // with both languages on, solutions are in English unless the teacher picks Hindi again
 S.formulas = { 'Equation of a circle': '$x^2+y^2+2gx+2fy+c=0$, centre $(-g,-f)$\n$r=\\sqrt{g^2+f^2-c}$' }; S.formulas2 = { 'Equation of a circle': '$x^2+y^2+2gx+2fy+c=0$, केन्द्र $(-g,-f)$\n$r=\\sqrt{g^2+f^2-c}$' }; S.names = { hi: { 'Equation of a circle': 'वृत्त का समीकरण', Tangents: 'स्पर्श रेखाएँ' } }; S.time = ''; S.marks = ''; S.neg = '';
-const TABS = { board: ['Q-Board', 'pres', 'Green-board slides for class, as PDF or editable PowerPoint.', '#12805c'], lecture: ['Lecture PPT', 'notes', 'Heading, concept and question slides for class, as PowerPoint, PDF or in Teaching Mode.', '#b3150d'], sheet: ['Q-Sheet', 'sheet', 'A4, two columns, answer under each question.', '#2766d8'], practice: ['Practice Book', 'book', 'Student edition: topic-wise, E/M/H levels, answer key at the end.', '#e07a14'], pro: ['Chapter Pro', 'grad', 'Teacher edition: key formulas, answer, hint and full solution under each question.', '#0c93a8'], solution: ['Solution', 'bulb', 'A4, two columns, step-by-step solutions.', '#c99700'], test: ['Test Paper', 'test', 'Numbered paper with time and marks. The answer key is on its own last page.', '#d63a3a'] };
+const TABS = { lecture: ['Lecture PPT', 'notes', 'Heading, concept and question slides for class, as PowerPoint or PDF.', '#b3150d'], sheet: ['Practice Sheet', 'sheet', 'A4, two columns, answer under each question.', '#2766d8'], solution: ['Solution', 'bulb', 'A4, two columns, step-by-step solutions.', '#c99700'] };
 
 /* ---------- small helpers ---------- */
 const fail = m => { $('err').textContent = m || ''; $('err').hidden = !m; if (m) $('err').scrollIntoView({ block: 'nearest' }); };
@@ -82,7 +82,7 @@ const cleaned = new WeakSet(), getQs = async id => (await db.collection(`sets/${
 function useMeta(s) { xReset(); S.title = s.name; $('title').value = s.name; S.formulas = s.formulas || {}; S.formulas2 = s.formulas2 || {}; S.names = s.names || {}; for (const k of ['time', 'marks', 'neg']) { S[k] = s[k] ?? ''; $(k).value = S[k]; } }
 async function openSet(id, to = 'list') {
   await settle(); const s = sets.find(x => x.id === id); if (!s || !db) return; note('Opening…');
-  try { const got = await getQs(id), fixedNow = got.filter(q => cleaned.has(q)); cur = { ...s }; isSample = false; qs = got; jobs = []; useMeta(s); sel = page = 0; editing = null; undoBox = null; $('undo').hidden = true; tab = s.kind === 'test' ? 'test' : hasLk() ? 'lecture' : tab === 'test' || tab === 'lecture' ? 'board' : tab; outline = hasLk(); await loadFigs(qs); note(''); drawSets(); all(); go(to); fixedNow.forEach(touch); if (fixedNow.length) toast(`Options that were printed twice were removed from ${fixedNow.length} question${fixedNow.length > 1 ? 's' : ''}`); autoFix(); }
+  try { const got = await getQs(id), fixedNow = got.filter(q => cleaned.has(q)); cur = { ...s }; isSample = false; qs = got; jobs = []; useMeta(s); sel = page = 0; editing = null; undoBox = null; $('undo').hidden = true; tab = hasLk() ? 'lecture' : tab === 'lecture' ? 'sheet' : tab; outline = hasLk(); await loadFigs(qs); note(''); drawSets(); all(); go(to); fixedNow.forEach(touch); if (fixedNow.length) toast(`Options that were printed twice were removed from ${fixedNow.length} question${fixedNow.length > 1 ? 's' : ''}`); autoFix(); }
   catch { note('Could not open this set. Try again.'); drawSets(); }
 }
 const loadFigs = list => Promise.all(list.filter(q => q.fig && !q.figImg).map(async q => { try { q.figImg = await img(q.fig.startsWith('data:') ? q.fig : '/_blob/' + q.fig); } catch { q.figImg = null; } }));
@@ -92,12 +92,12 @@ async function setFig(q, cv) {
   try { q.fig = assets ? (await assets.upload(await blobOf(c, 'image/jpeg', .8))).id : url; } catch { q.fig = url; }
   if (q.fig.length > 200000) q.fig = null; // too big for a saved record
 }
-function startSet(name) { cur = { id: 's' + uid(), name, formulas: {} }; isSample = false; qs = []; useMeta(cur); sel = page = 0; outline = false; if (tab === 'test' || tab === 'lecture') tab = 'board'; drawSets(); touch(); }
+function startSet(name) { cur = { id: 's' + uid(), name, formulas: {} }; isSample = false; qs = []; useMeta(cur); sel = page = 0; outline = false; if (tab === 'lecture') tab = 'sheet'; drawSets(); touch(); }
 async function dropResults(g) { try { for (const d of (await db.collection(`results/${g}/rows`).limit(1000).get()).docs) await db.doc(`results/${g}/rows/${d.id}`).delete(); } catch { /* nothing stored, or no access */ } }
 /* a deleted set only gets a date in its own record and waits in the Trash, with its questions, writing and results, until it is deleted there */
 let bin = [];
 const raw = async id => { const d = await db.doc('sets/' + id).get(); return d.exists ? JSON.parse(JSON.stringify(d.data())) : null; };
-async function leave(ids) { if (!cur || !ids.includes(cur.id)) return; await settle(); clearTimeout(timer); dirty.clear(); gone.clear(); metaDirty = false; cur = null; isSample = true; qs = SAMPLE.map(clone); sel = page = 0; outline = false; if (tab === 'test' || tab === 'lecture') tab = 'board'; }
+async function leave(ids) { if (!cur || !ids.includes(cur.id)) return; await settle(); clearTimeout(timer); dirty.clear(); gone.clear(); metaDirty = false; cur = null; isSample = true; qs = SAMPLE.map(clone); sel = page = 0; outline = false; if (tab === 'lecture') tab = 'sheet'; }
 async function toBin(l, what) {
   if (busy || !l.length) return; const at = Date.now(), ids = l.map(s => s.id); await leave(ids); bankOld = true;
   try { for (const id of ids) { const m = await raw(id); if (m) { await put('sets/' + id, { ...m, trash: at }); const s = { ...m, id, trash: at }; sets = sets.filter(x => x.id !== id); if (!bin.some(x => x.id === id)) bin.unshift(s); } } toast(`${what} is in the Trash. You can bring it back from Trash on the Create screen.`); } catch { note('Could not delete it. Try again.'); }
@@ -1092,9 +1092,9 @@ async function classNotes(say) { // the slides that were written on, as one PDF 
   if (making) return; await inkFlush(); await loadInk(); const l = slidesOf().filter(s => (T.ink.get(keyOf(s)) || []).length); if (!l.length) { say.textContent = 'Nothing is written on the board yet. Write in Teaching Mode first.'; return; }
   T.on = OUT.isLight(S, A) ? 'light' : 'dark'; await save(t => OUT.pages(l.length, 960, 540, (cv, i) => { OUT.drawBoard(cv, l[i].q, S, A, 1, l[i].sol); const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const x = c.getContext('2d'); T.ink.get(keyOf(l[i])).forEach(s => drawInk(x, s)); const z = cv.getContext('2d'); z.setTransform(1, 0, 0, 1, 0, 0); z.drawImage(c, 0, 0, cv.width, cv.height); }, t), fname(`Class Notes ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}.pdf`), say, []);
 }
-$('dlNotes').onclick = () => classNotes($('dlMsg'));
 
-function openTeach() {
+
+function openTeach() { return;
   if (!qs.length) return; if (!isBd() || !nQ()) tab = bdTab(); T.list = slidesOf(); T.i = Math.max(0, T.list.findIndex(s => s.q === qs[sel])); T.ans = false; T.open = new Map(); $('tm').hidden = false; document.body.style.overflow = 'hidden';
   const on = OUT.isLight(S, A) ? 'light' : 'dark'; if (T.on !== on) { T.on = on; T.col = pens()[0][0]; }
   const bt = (m, i, t, x = '') => `<button data-m="${m}" aria-label="${t}" title="${t}" ${x}>${ic(i)}</button>`;
@@ -1318,7 +1318,7 @@ $('tmBar').onclick = $('tmPop').onclick = $('tmSel').onclick = e => { const b = 
   if (m === 'pen' || m === 'erase' || m === 'hl') { T.tool = m; pop(T.pop === m ? '' : m); return marks(); }
   if (m === 'part' || m === 'whole') { T.part = m === 'part'; penKeep(); return popShow(); } if (m === 'keep') { T.col = hsl(T.h, T.s, T.l); T.mine = [T.col, ...T.mine.filter(c => c !== T.col)].slice(0, 10); T.tool = 'pen'; tray(); pop('col'); return penKeep(); } if (m === 'drop') { T.mine = T.mine.filter(c => c !== T.col); T.col = pens()[0][0]; tray(); pop('col'); return penKeep(); }
   if (m === 'undo') inkBack(past().a, past().b); if (m === 'redo') inkBack(past().b, past().a); if (m === 'clear' && strokes().length) { mark2(); strokes().length = 0; } if (m === 'ans') { if (T.list[T.i].sol) return stepShow(stepsLeft() ? (T.open.get(keyOf(T.list[T.i])) || 0) + 1 : 0); T.ans = !T.ans; selOff(); } drawTeach(); };
-addEventListener('resize', () => { fit(); selBar(); }); $('teach').onclick = $('teach2').onclick = $('teach3').onclick = openTeach; $('tBoard').onclick = () => { xReset(); tab = bdTab(); page = 0; go('out'); $('dlAx').click(); }; document.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => { tab = b.dataset.fmt; page = 0; go('out'); });
+addEventListener('resize', () => { fit(); selBar(); }); document.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => { tab = b.dataset.fmt; page = 0; go('out'); });
 addEventListener('keydown', e => { if ($('tm').hidden || e.target.type === 'range') return; if (/^cm/.test(e.target.id)) { if (e.key === 'Enter') CAM.enter(); if (e.key === 'Escape') pop(''); return; } if (!e.target.id.startsWith('tm') || !/INPUT|TEXTAREA/.test(e.target.tagName)) { if (e.key === '+' || e.key === '=') return zoomAt(T.z * 1.3); if (e.key === '-') return zoomAt(T.z / 1.3); if (e.key === '0') return zoomOff(); } if (e.target.id === 'tmTx') { if (e.key === 'Escape') zAct('done'); return; } if (e.target.id === 'tmF') { if (e.key === 'Enter') putGraph(); if (e.key === 'Escape') pop(''); return; } if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); $('tmBar').querySelector(`[data-m=${/y/i.test(e.key) || e.shiftKey ? 'redo' : 'undo'}]`).click(); return; } if (T.tool === 'select') { const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), v = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k]; if (c && /^[acvd]$/.test(k)) { e.preventDefault(); if (k === 'a') zAct('all'); else if (k === 'v') T.clip && zAct('paste'); else if (zAny()) zAct(k === 'c' ? 'copy' : 'dup'); return; }
     if (zAny()) { if (/^(delete|backspace)$/.test(k)) return zAct('del'); if (v) { e.preventDefault(); const d = e.shiftKey ? 20 : 4; return zEach(() => { zSet(new Map([...Z.ink].map(s => [s, redo1(s, (x, y) => [x + v[0] * d, y + v[1] * d], 1)]))); Z.pc.forEach(id => shift1(holder(id), id, v[0] * d, v[1] * d)); }); } if (k === 'escape' && !T.pop) { selOff(); return live(); } } }
   if (/ArrowRight|PageDown/.test(e.key)) stepsLeft() ? $('tmAns').click() : step(1); if (/ArrowLeft|PageUp/.test(e.key)) step(-1); if (e.key === 'Escape') T.pop ? pop('') : closeTeach(); });
@@ -1376,7 +1376,7 @@ const hot = self.claude?.hot;
 hot?.snapshot(() => isSample ? { v } : ({ v, cur, unsaved: dirty.size || gone.size ? 1 : 0, qs: qs.map(q => ({ id: q.id, ...body(q) })), tab, page }));
 async function start(d) {
   drawSets(); list(); await TS.ready(); booted = true;
-  if (d?.cur) { cur = d.cur; qs = d.qs; isSample = false; tab = d.tab; page = d.page; useMeta(cur); await loadFigs(qs); drawSets(); }
+  if (d?.cur) { cur = d.cur; qs = d.qs; isSample = false; tab = TABS[d.tab] ? d.tab : 'sheet'; page = d.page; useMeta(cur); await loadFigs(qs); drawSets(); }
   all(); go(d?.v || 'home');
   const c = self.claude?.use ? self.claude : NATIVE; if (!c) { note('Open this page in Claude to read files and save sets.'); return; }
   c.use('downloads').then(x => dl = x); c.use('sample').then(x => { sample = x; list(); goText(); if (!x) note('Files cannot be read in this browser.'); });
@@ -1468,7 +1468,7 @@ function acEdit(s) {
 $('acct').onclick = () => makeCloud.who() ? AC?.state().s === 'stopped' ? acLogin(AC.state().why) : acMe() : acLogin();
 
 /* ---------- opening: the logo, then what the app does ---------- */
-const FEATS = [['scan', '#2766d8', 'Reads any question page', 'PDF, book photo or handwriting, Hindi and English'], ['notes', '#b3150d', 'Lecture PPT', 'Heading, concept and question slides from your PDF or PPT'], ['pres', '#12805c', 'Board slides', 'Ready for class, as PDF and PowerPoint'], ['book', '#0c93a8', 'Books and practice sheets', 'Hints, steps and key formulas'], ['test', '#d63a3a', 'Tests with sets A to D', 'Answer key and shuffled options'], ['chart', '#e07a14', 'OMR check and results', 'Scan with the camera, get marks and ranks'], ['grad', '#c99700', 'Teaching Mode', 'Pen, shapes, graphs, timer and webcam'], ['bank', '#a65a2a', 'Question bank', 'Search every question you have saved'], ['users', '#3f6b1f', 'One login, all devices', 'Your sets on every phone and tablet']];
+const FEATS = [['scan', '#2766d8', 'Reads any question page', 'PDF, book photo or handwriting, Hindi and English'], ['notes', '#b3150d', 'Lecture PPT', 'Heading, concept and question slides from your PDF or PPT'], ['sheet', '#2766d8', 'Practice sheets', 'A4 pages, two columns, ready to print'], ['bulb', '#c99700', 'Solutions', 'Step by step, in English or Hindi'], ['users', '#3f6b1f', 'One login, all devices', 'Your sets on every phone and tablet']];
 const feats = () => FEATS.filter(f => f[0] !== 'users' || acOn());
 function tourOpen() { $('tour').querySelector('ul').innerHTML = feats().map(([i, c, t, s], n) => `<li style="--n:${n}"><i class="tl" style="--c:${c}">${ic(i)}</i><div><b>${t}</b><span>${s}</span></div></li>`).join(''); $('tourIn').hidden = !acOn() || !!makeCloud.who(); $('tour').hidden = false; document.body.style.overflow = 'hidden'; $('tourGo').focus({ preventScroll: true }); }
 const tourShut = () => { $('tour').hidden = true; document.body.style.overflow = ''; lsSet('aurix-intro', '1'); };

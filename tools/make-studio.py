@@ -34,7 +34,34 @@ edit('app.js',[("name + '.ax.json'","name + '.ax'"),("if (NATIVE) Object.assign(
  ("`This phone reads pages with ${used} now.` : 'The key works. This phone can read pages now.'","`Pages are read with ${used} now.` : 'The key works. Pages can be read now.'"),
  ("if (!x) note('Sign in to Claude to read files.');","if (!x) note('Files cannot be read in this browser.');"),("this app reads pages and writes solutions","AURIX Studio reads pages and writes solutions",0)])
 edit('cam.js',[(' Use the AURIX Studio Android app. On a computer, install the DroidCam program and choose',' On a computer, install the DroidCam program and choose'),(' If it stays off, use the AURIX Studio Android app.','')])
-(out/'manifest.webmanifest').write_text('''{"name":"AURIX Studio","short_name":"AURIX Studio","description":"Question pages into slides, sheets, tests and solutions.","id":"/studio/app/","start_url":"./","scope":"./","display":"standalone","background_color":"#f4f7f5","theme_color":"#1d4a38","lang":"en",
+# The website copy is for trying: it makes Lecture PPT, Practice Sheet and Solution. Teaching Mode, tests, OMR, the bank and the other formats are only in the Android app.
+def cut(s,a,b):
+    i=s.find(a);j=s.find(b,i)
+    if i<0 or j<0 or s.count(a)!=1:sys.exit('cut: '+a[:80])
+    return s[:i]+s[j+len(b):]
+s=(out/'index.html').read_text()
+for a,b in [('\n  <button data-go="bank">','</button>'),('\n  <button data-go="test"><i class="tl" style="--c:#d63a3a" data-ic="test"></i>Tests','</button>'),('\n  <button id="teach">','</button>'),('<button id="teach2"','</button>'),
+ ('\n    <button data-go="test"><i class="tl" style="--c:#d63a3a" data-ic="test"></i><div>','</button>'),('\n    <button data-go="test"><i class="tl" style="--c:#e07a14" data-ic="scan"></i>','</button>'),('\n    <button data-fmt="board">','</button>'),('\n    <button data-fmt="pro">','</button>'),
+ ('\n    <button data-go="bank">','</button>'),('\n    <button id="teach3">','</button>'),('\n    <button id="tBoard">','</button>'),('<button id="dlNotes"','</button>')]:s=cut(s,a,b)
+(out/'index.html').write_text(s)
+edit('index.html',[('    <button id="blank">','    <button data-fmt="sheet"><i class="tl" style="--c:#2766d8" data-ic="sheet"></i><div><b>Practice sheet</b><span>A4 pages from your questions</span></div></button>\n    <button data-fmt="solution"><i class="tl" style="--c:#c99700" data-ic="bulb"></i><div><b>Solutions</b><span>Step by step, ready to print</span></div></button>\n    <button id="blank">'),
+ ('<i class="tl" style="--c:#2766d8" data-ic="pen"></i><div><b>Type questions','<i class="tl" style="--c:#12805c" data-ic="pen"></i><div><b>Type questions'),
+ ('.fmt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))','.fmt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))')])
+s=(out/'app.js').read_text();i=s.index('const TABS = {');j=s.index('\n',i);L=s[i:j]
+rows=dict(re.findall(r"(\w+): (\[[^\]]*\])",L))
+if len(rows)!=7:sys.exit('TABS changed')
+rows['sheet']=rows['sheet'].replace("'Q-Sheet'","'Practice Sheet'");rows['lecture']=rows['lecture'].replace('as PowerPoint, PDF or in Teaching Mode','as PowerPoint or PDF')
+s=s[:i]+'const TABS = { '+', '.join(f'{k}: {rows[k]}' for k in('lecture','sheet','solution'))+' };'+s[j:]
+i=s.index('const FEATS = [');j=s.index('\n',i);rows=re.findall(r"\['(\w+)', '[^\n]*?'\](?=, \[|\];)",s[i:j]);keep=[m for m in re.findall(r"\['\w+', '#\w+', '[^']*', '[^']*'\]",s[i:j]) if re.match(r"\['(scan|notes|users)'",m)]
+if len(keep)!=3:sys.exit('FEATS changed')
+keep[2:2]=["['sheet', '#2766d8', 'Practice sheets', 'A4 pages, two columns, ready to print']","['bulb', '#c99700', 'Solutions', 'Step by step, in English or Hindi']"]
+s=s[:i]+'const FEATS = ['+', '.join(keep)+'];'+s[j:];(out/'app.js').write_text(s)
+edit('app.js',[("tab = 'board', page = 0","tab = 'sheet', page = 0"),("bdTab = () => tab === 'lecture' || hasLk() ? 'lecture' : 'board'","bdTab = () => 'lecture'"),
+ ("tab = s.kind === 'test' ? 'test' : hasLk() ? 'lecture' : tab === 'test' || tab === 'lecture' ? 'board' : tab;","tab = hasLk() ? 'lecture' : tab === 'lecture' ? 'sheet' : tab;"),
+ ("if (tab === 'test' || tab === 'lecture') tab = 'board'","if (tab === 'lecture') tab = 'sheet'",2),
+ ("$('teach').onclick = $('teach2').onclick = $('teach3').onclick = openTeach; $('tBoard').onclick = () => { xReset(); tab = bdTab(); page = 0; go('out'); $('dlAx').click(); }; ",""),
+ ("function openTeach() {","function openTeach() { return;"),("$('dlNotes').onclick = () => classNotes($('dlMsg'));\n","\n"),("tab = d.tab","tab = TABS[d.tab] ? d.tab : 'sheet'")])
+(out/'manifest.webmanifest').write_text('''{"name":"AURIX Studio","short_name":"AURIX Studio","description":"Question pages into lecture slides, practice sheets and solutions.","id":"/studio/app/","start_url":"./","scope":"./","display":"standalone","background_color":"#f4f7f5","theme_color":"#1d4a38","lang":"en",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}''')
 files=sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file() and not re.search(r'nowasm|icon-(512|mask)|index\.html',str(p)))
 h=hashlib.sha1(b''.join(p.read_bytes() for p in sorted(out.rglob('*')) if p.is_file())).hexdigest()[:10]

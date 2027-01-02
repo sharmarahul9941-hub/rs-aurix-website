@@ -75,10 +75,7 @@ body{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
   <div class="brand"><img src="logo.png" alt="" width="46" height="46">AURIX Studio</div>
   <button data-go="home"><i class="tl" style="--c:#12805c" data-ic="home"></i>Create</button>
   <button data-go="list"><i class="tl" style="--c:#2766d8" data-ic="list"></i>Questions</button>
-  <button data-go="bank"><i class="tl" style="--c:#e07a14" data-ic="bank"></i>Bank</button>
-  <button data-go="test"><i class="tl" style="--c:#d63a3a" data-ic="test"></i>Tests</button>
   <button data-go="out"><i class="tl" style="--c:#0c93a8" data-ic="down"></i>Download</button>
-  <button id="teach"><i class="tl" style="--c:#c99700" data-ic="grad"></i>Teaching Mode</button>
 </nav>
 <div id="app">
 <style>
@@ -87,7 +84,7 @@ body{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
 #jobs .done{background:var(--act);color:var(--onact);border-color:var(--act)}#jobs .fail{border-color:var(--red);color:var(--red);min-height:44px}
 #app>section{padding:26px max(2.5vw,16px) 60px;max-width:1320px}
 </style>
-<div id="bar"><select id="setPick" aria-label="Question set"></select><span id="saveNote" class="soft grow" role="status"></span><button id="teach2" class="icon" data-ic="grad" aria-label="Teaching Mode"></button><button id="acct" hidden><i></i><span></span></button><button id="mode" class="icon"></button><button id="settings" class="icon" data-ic="cog" aria-label="Settings" hidden></button></div>
+<div id="bar"><select id="setPick" aria-label="Question set"></select><span id="saveNote" class="soft grow" role="status"></span><button id="acct" hidden><i></i><span></span></button><button id="mode" class="icon"></button><button id="settings" class="icon" data-ic="cog" aria-label="Settings" hidden></button></div>
 <div id="work" hidden aria-live="polite"><div class="row"><strong id="workMsg" class="grow"></strong><button id="stop" data-ic="stop">Stop</button><button id="workHide" class="icon" data-ic="x" aria-label="Close" hidden></button></div><div id="prog"><i></i></div><div id="jobs"></div></div>
 <p id="err" class="flag" role="alert" style="margin:14px max(2.5vw,16px) 0" hidden></p>
 
@@ -119,14 +116,9 @@ body{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
   </div>
   <div class="tiles">
     <button id="tLec"><i class="tl" style="--c:#b3150d" data-ic="notes"></i><div><b>Lecture PPT</b><span>Concept and question slides from a PDF, PPT or photos</span></div></button>
-    <button id="blank"><i class="tl" style="--c:#2766d8" data-ic="pen"></i><div><b>Type questions</b><span>Write your own, with maths</span></div></button>
-    <button data-go="test"><i class="tl" style="--c:#d63a3a" data-ic="test"></i><div><b>Make a test</b><span>Sets A to D with answer key</span></div></button>
-    <button data-go="test"><i class="tl" style="--c:#e07a14" data-ic="scan"></i><div><b>OMR and results</b><span>Print, scan, marks and ranks</span></div></button>
-    <button data-fmt="board"><i class="tl" style="--c:#12805c" data-ic="pres"></i><div><b>Board slides</b><span>Edit, PDF and PowerPoint</span></div></button>
-    <button data-fmt="pro"><i class="tl" style="--c:#0c93a8" data-ic="book"></i><div><b>Chapter book</b><span>Formulas, hints and solutions</span></div></button>
-    <button data-go="bank"><i class="tl" style="--c:#a65a2a" data-ic="search"></i><div><b>Question bank</b><span>Search everything you have read</span></div></button>
-    <button id="teach3"><i class="tl" style="--c:#c99700" data-ic="grad"></i><div><b>Teaching Mode</b><span>Full-screen board with a pen</span></div></button>
-    <button id="tBoard"><i class="tl" style="--c:#3f6b1f" data-ic="board"></i><div><b>Smart Board</b><span>Send this set to the board app</span></div></button>
+    <button data-fmt="sheet"><i class="tl" style="--c:#2766d8" data-ic="sheet"></i><div><b>Practice sheet</b><span>A4 pages from your questions</span></div></button>
+    <button data-fmt="solution"><i class="tl" style="--c:#c99700" data-ic="bulb"></i><div><b>Solutions</b><span>Step by step, ready to print</span></div></button>
+    <button id="blank"><i class="tl" style="--c:#12805c" data-ic="pen"></i><div><b>Type questions</b><span>Write your own, with maths</span></div></button>
   </div>
   <div class="row"><h2 style="flex:1 1 260px">Your question sets</h2><button id="impSets" data-ic="folder">Open set file</button><button id="expSets" data-ic="down">Save all to a file</button><input type="file" id="setFile" accept=".json,application/json" hidden></div>
   <div class="sets" id="sets"></div><p style="margin-top:22px"><button id="binB" data-ic="trash"><span>Trash</span></button> <button id="tourB" data-ic="spark">What this app can do</button></p><p class="soft" id="where" style="margin-top:12px;font-size:15px"></p>
@@ -145,7 +137,7 @@ body{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
 .katex{font-size:1.08em}.mix{overflow-x:auto;overflow-y:hidden}
 .ed{display:grid;gap:10px;margin:10px 0}.ed .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
 #pv{position:sticky;top:14px}#cvBox{max-height:72vh;overflow:auto;touch-action:pan-x pan-y;border-radius:14px;border:1px solid var(--line)}#cv{width:100%;height:auto;display:block;background:#1d4a38}
-.fmt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.fmt button{flex-direction:column;gap:7px;font-size:14px;padding:11px 4px;border-radius:18px;border-color:transparent;box-shadow:var(--sh)}.fmt button[aria-selected=true]{border-color:var(--act);background:var(--tint);font-weight:700}
+.fmt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.fmt button{flex-direction:column;gap:7px;font-size:14px;padding:11px 4px;border-radius:18px;border-color:transparent;box-shadow:var(--sh)}.fmt button[aria-selected=true]{border-color:var(--act);background:var(--tint);font-weight:700}
 .pager span{white-space:nowrap}.pager{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}
 @media(max-width:1020px){.two{grid-template-columns:minmax(0,1fr)}#pv{position:static}body[data-v=list] #pv{display:none}}
 .ol .acts .icon:is([data-a=up],[data-a=down],[data-a=del],[data-a=show]){font-size:0;gap:0;width:44px;padding:0}.acts .icon:is([data-a=sol1],[data-a=recon]){font-weight:700;color:var(--act)}
@@ -169,7 +161,7 @@ body{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
   <div id="opts">
     <h2 id="optT">Download</h2>
     <p id="optP" class="soft" style="margin:6px 0 14px"></p>
-    <div class="row"><button class="main onD" id="editSlides" data-ic="point">Edit slides</button><button class="main" id="dlPdf" data-ic="down">Download PDF</button><button class="main" id="dlPpt" data-ic="pres">Editable PPTX</button><button id="dlTap" class="onK" data-ic="laser">Tap sheet PDF with laser ring</button><button id="dlAx" class="onD" data-ic="board">Open in Smart Board</button><button id="dlNotes" class="onD" data-ic="notes">Class notes PDF</button></div>
+    <div class="row"><button class="main onD" id="editSlides" data-ic="point">Edit slides</button><button class="main" id="dlPdf" data-ic="down">Download PDF</button><button class="main" id="dlPpt" data-ic="pres">Editable PPTX</button><button id="dlTap" class="onK" data-ic="laser">Tap sheet PDF with laser ring</button><button id="dlAx" class="onD" data-ic="board">Open in Smart Board</button></div>
     <div class="grid" style="margin-top:14px"><label>What to export<select id="xMode"></select></label><label id="xRL" hidden><span id="xRT"></span><input id="xR" autocomplete="off" placeholder="1-3, 5"></label></div><p id="xMsg" class="soft" style="margin-top:6px" hidden></p>
     <p id="dlMsg" role="status" class="soft" style="min-height:24px;margin-top:8px"></p>
     <div class="grid" style="margin:10px 0 16px">
