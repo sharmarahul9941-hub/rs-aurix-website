@@ -17,3 +17,5 @@ In the Teacher app open More, then Website. What is saved there is kept in Fireb
 ## AURIX Studio
 
 `studio/app` is made from the Android app, do not edit it by hand. After a new Studio version: `python3 tools/make-studio.py <app/src/main/assets of the aurix-studio branch>`. The script stops if a line it changes is no longer there.
+
+`web.js` is on every page, with the name of the page in `data-page`. It can change any words, picture, colour and the order of the sections. A changed line is found by its original words, so when the original in the HTML is rewritten, that change no longer applies. Keep `SKIP` in `web.js` the same as `WSKIP` in `site.js` of the Teacher app.
