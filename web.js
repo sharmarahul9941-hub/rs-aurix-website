@@ -24,7 +24,7 @@ pics=m=>{for(const i of Q('img')){const s=i.getAttribute('src')||'';if(!s||/^dat
 // colour sets: the same names of colours as in style.css
 COL={green:'#0F3D2E,#0A2A20,#E2B04A,#80590B,#F5F5EC,#E9EBCF,#DEE0CB,#0E2C22',maroon:'#5A1420,#3B0C15,#E9B44C,#8A5310,#FAF4EC,#F6E3CC,#EADCCB,#35101A',purple:'#3A1E6D,#26124B,#F0B93A,#7A5600,#F7F4FB,#E9DFF7,#E2D9EF,#2A1650',teal:'#0B4F5C,#07363F,#F2A541,#8A4D05,#F2F8F8,#D6ECEC,#CFE2E2,#0A3640',dark:'#23272F,#14171C,#F2B632,#7D5700,#F6F5F2,#ECE8DC,#E0DCD0,#1C1F25'},
 paint=k=>{const c=COL[k]?.split(',');if(!c)return;['navy','deep','gold','goldt','bg','sel','line','ink'].forEach((n,i)=>document.documentElement.style.setProperty('--'+n,c[i]));document.documentElement.style.setProperty('--pale',c[5]);
- const s=document.createElement('style');s.textContent='#teacher .show{background:var(--navy)}.vid{background:var(--navy)}.cols a .i,#teacher .txt .big,.join .side a .i,.cov span{color:var(--gold)}.bk li,.chips li{border-color:var(--line)}';document.head.append(s);const m=q('meta[name="theme-color"]');if(m)m.content=c[0]},
+ const s=document.createElement('style');s.textContent='#teacher .show{background:var(--navy)}.vid{background:var(--navy)}.cols a .i,#teacher .txt .big,.join .side a .i,.cov span{color:var(--gold)}.bk li,.chips li{border-color:var(--line)}';document.body.append(s);const m=q('meta[name="theme-color"]');if(m)m.content=c[0]},
 el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e},
 // own sections and the order of all sections
 place=(add,ord)=>{const J=q('#join');if(!J)return;
