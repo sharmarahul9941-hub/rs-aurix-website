@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>RS AURIX: student login</title>
+<meta name="description" content="Log in to RS AURIX to watch your batch lectures, read notes, take tests and ask doubts on a computer, iPhone or iPad."><meta name="theme-color" content="#F7F3E9"><link rel="icon" href="../rs-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RS AURIX">
+<style>
+@font-face{font-family:Outfit;src:url(outfit.woff2);font-weight:100 900}
+:root{--p:20px;--g:#0A1022;--c:#141C33;--l:#26304D;--b:#3A4668;--t:#EEF1F7;--m:#A4AEC6;--s:#C3CBDD;--y:#E2BC6A;--k:#17120A;--yt:#E2BC6A;--ok:#6FD3A7;--er:#FFA38E;--bl:#8FB6FF;--pu:#C9A8FF;--or:#FFB38A;--rd:#FF9C86;--sel:#2A2A33;--dn:#24573F;--hr:#1E2743;color-scheme:dark}
+:root[data-t=light]{--g:#F7F3E9;--c:#FFFFFF;--l:#E6DFCD;--b:#C9BE9F;--t:#0B1B3F;--m:#625D4C;--s:#474331;--y:#0B1D4A;--k:#FFFFFF;--yt:#80590B;--ok:#17734C;--er:#B3361B;--bl:#2B57C0;--pu:#6D3FBE;--or:#A34A14;--rd:#B53A22;--sel:#F3E7C6;--dn:#C5EBD8;--hr:#E6DFCD;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--g);color:var(--t);font:16px/1.4 Outfit,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--yt);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow-y:auto;padding:20px var(--p) 28px;display:flex;flex-direction:column;gap:20px}
+main>*{flex:none}
+h1{margin:0;overflow-wrap:anywhere;font-size:28px;line-height:34px;font-weight:600}
+h2{margin:0;font-size:18px;line-height:24px;font-weight:600}
+p{margin:0}
+.math{font-family:"STIX Two Text",serif;font-style:italic}
+.row{display:flex;align-items:center;gap:14px}
+.sb{justify-content:space-between}
+.mut{color:var(--m);font-size:14px}
+.card{background:var(--c);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.gold{background:var(--y);color:var(--k);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.btn{min-height:50px;padding:10px 22px;border-radius:26px;font-weight:600;text-align:center;background:var(--y);color:var(--k)}
+.btn.dk{background:var(--k);color:#F7E6BE}
+.btn.ol{background:none;border:1px solid var(--yt);color:var(--yt)}
+.btn.gh{background:none;border:1px solid var(--b);color:var(--t);border-radius:14px;padding:10px}
+.btn[disabled]{opacity:.55}
+.sm{min-height:44px;padding:8px 18px}
+.li{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:11px 0;border-bottom:1px solid var(--hr)}
+.li>.g{flex:1;min-width:0;overflow-wrap:anywhere}
+.li b{font-weight:600;font-size:17px;display:block;line-height:22px}
+.tile{width:56px;height:56px;flex:none;border-radius:16px;background:var(--c);color:var(--yt);font-size:19px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--c);border-radius:14px;padding:4px}
+.seg button{min-height:46px;border-radius:11px;font-weight:600;font-size:15px;text-align:center;color:var(--s)}
+.seg .on{background:var(--y);color:var(--k)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--c);border:1px solid var(--b);font-weight:600;font-size:15px;color:var(--s)}
+.chips .on{background:var(--y);border-color:var(--y);color:var(--k)}
+label{display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500}
+input,select,textarea{width:100%;min-height:50px;border:1px solid var(--b);border-radius:14px;background:var(--c);padding:12px 16px;font-size:16px}
+input::placeholder,textarea::placeholder{color:var(--m)}
+.card>div>.li:last-child{border-bottom:0;padding-bottom:0}.card>div>.li:first-child{padding-top:0}
+.hero{background:#1D2A52;color:#EEF1F7;--yt:#E2BC6A;--s:#C3CBDD;--m:#A4AEC6}
+[data-t=light] :is(.card,.gt,.vc,.li .tile,.seg,nav){box-shadow:0 1px 2px rgba(16,26,54,.07)}
+[data-t=light] .card{border:1px solid var(--l)}
+[data-t=light] :is(.hero,.gold){background:#0B1D4A;--yt:#E9BE62;--ok:#6FD3A7;--er:#FFA38E;--s:#C3CBDD;--m:#A4AEC6}
+[data-t=light] .hero{--y:#E2B04A;--k:#17120A}[data-t=light] .btn.dk{background:#E2B04A;color:#17120A}[data-t=light] .gold .live{background:#FF8A70!important;color:#2A0B04!important}
+[data-t=light] nav .mid span{color:#E9BE62}[data-t=light] nav .mid.on span{background:#0B1D4A}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qim{display:block;width:100%;background:#fff;border-radius:14px;overflow:hidden;min-height:60px;margin-top:10px}.qim img{display:block;width:100%;max-height:340px;object-fit:contain}
+#zoom{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;padding:12px}#zoom div{flex:1;overflow:auto;min-height:0}#zoom img{width:180%;max-width:none;display:block}
+.opt{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;padding:12px 16px;border:1.5px solid var(--b);border-radius:14px;font-size:17px}
+.opt.on{border-color:var(--yt);background:var(--sel)}
+.opt.ok{background:var(--y);color:var(--k);border-color:var(--y);font-weight:600}
+.opt.no{border-color:#FF8A70}
+.opt i{font-style:normal;font-weight:600;width:20px;flex:none}
+.bar{height:8px;border-radius:4px;background:var(--l);overflow:hidden}.bar i{display:block;height:100%;background:var(--y);border-radius:4px}
+.ic{width:44px;height:44px;flex:none;border-radius:22px;background:var(--c);display:flex;align-items:center;justify-content:center}
+.top{display:flex;align-items:center;gap:10px;margin:-8px 0 0 -10px}
+.top h1{font-size:22px;line-height:28px;flex:1;min-width:0;overflow-wrap:anywhere}
+.top .ic{background:none}
+nav{flex:none;margin:0 12px 10px;border:1px solid var(--l);border-radius:26px;display:grid;grid-template-columns:repeat(var(--n),1fr);background:var(--c)}
+nav .mid span{color:var(--k);width:56px;height:56px;border-radius:28px;background:var(--y);display:flex;align-items:center;justify-content:center;margin-top:-32px;box-shadow:0 0 0 6px var(--g)}nav .mid.on span{background:#F7E6BE}
+nav button{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--m)}
+nav .on{color:var(--yt);font-weight:600}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.live{background:#FF8A70;color:#2A0B04;border-radius:8px;padding:3px 10px;font-size:14px;font-weight:700;align-self:flex-start}
+.vid{position:relative;width:calc(100% + 2*var(--p));margin:-20px calc(-1*var(--p)) 0;aspect-ratio:16/9;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sync{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 14px;border-radius:18px;background:var(--c);font-size:14px;font-weight:600}
+.sync i{width:9px;height:9px;border-radius:5px;background:#7E8AA8}.sync.ok i{background:var(--ok)}.sync.bad i{background:#FF8A70}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*var(--p));padding:0 var(--p);scroll-padding:0 var(--p);scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.car>*{scroll-snap-align:center;flex:none}
+.slide{width:calc(100% - 28px);min-height:232px;justify-content:space-between}
+.car>.slide:only-child{width:100%}
+.poster{padding:0;border-radius:24px;overflow:hidden;background:var(--c);display:flex;flex-direction:column;border:1px solid var(--l)}
+.poster img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#060A16;display:block}
+.poster .cap{padding:12px 14px 14px 18px;display:flex;align-items:center;gap:12px;flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gt{background:var(--c);border-radius:20px;min-height:112px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-weight:600;font-size:14px;line-height:18px;border:1px solid var(--l)}
+.gt span{width:46px;height:46px;flex:none;border-radius:15px;background:var(--g);display:flex;align-items:center;justify-content:center}
+.vc{width:248px;background:var(--c);border:1px solid var(--l);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.vc .th{aspect-ratio:16/9;background:#060A16 center/cover;display:flex;align-items:center;justify-content:center;color:var(--yt)}
+.vc .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px}
+.vc b{font-weight:600;line-height:21px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ph{width:52px;height:52px;flex:none;border-radius:15px;background:var(--g);color:var(--yt);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--g);border-radius:12px;padding:14px;font:14px/20px monospace}
+.fx{font-size:18px;line-height:26px;padding:12px 0;border-bottom:1px solid var(--hr)}
+button.link{min-height:44px;text-align:center;font-size:15px;font-weight:600;color:var(--yt)}
+#splash{position:fixed;inset:0;z-index:9;background:#0A1022;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;overflow:hidden}
+#toast{position:fixed;z-index:8;left:20px;right:20px;top:14px;margin:auto;max-width:420px;background:var(--t);color:var(--g);box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;border-radius:14px;padding:14px 18px;font-weight:500;text-align:center;opacity:0;visibility:hidden;transition:opacity .2s}
+#toast.on{opacity:1;visibility:visible}
+.err{color:var(--er);font-size:14px;font-weight:500}
+[data-z=big] main{zoom:1.16}
+.cols{display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--b)}.cols div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:600}.cols i{display:block;width:24px;min-height:2px;border-radius:4px 4px 0 0;background:var(--yt)}.cold{display:flex;gap:6px;margin-top:6px}.cold span{flex:1;min-width:0;text-align:center;font-size:12px;line-height:15px;color:var(--m)}
+/* tablets and turned phones: use the whole screen */
+@media (min-width:640px){
+:root{--p:28px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;grid-auto-rows:max-content;gap:22px}
+main>*{grid-column:1/-1;min-width:0}
+main>label:not(:has(textarea,[type=checkbox])){grid-column:auto}
+main>.btn{width:min(100%,520px);justify-self:center}
+main>button.link{justify-self:center}
+main:has(>.card~.card)>.card:not(button),main[data-p=tests]>.gold,main[data-p=tests]>.gold+section{grid-column:auto}
+:is(section,div):has(>.li):not(.card){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-content:start}
+:is(section,div):has(>.li):not(.card)>:not(.li){grid-column:1/-1}
+main[data-p=tests]>.gold+section:has(>.li){grid-template-columns:minmax(0,1fr)}
+.card>div:has(>.li){display:block}
+.car>.slide{width:calc(50% - 20px)}
+.car>.slide:only-child{width:100%}
+.vc{width:280px}
+.grid:has(>:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}
+.grid[style]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+main:is([data-p=start],[data-p=stopped],[data-p=fixnum]){display:flex;padding-left:max(var(--p),calc(50% - 320px));padding-right:max(var(--p),calc(50% - 320px))}
+main:is([data-p=start],[data-p=stopped],[data-p=fixnum])>.btn{width:100%}
+main[data-p=quiz]{grid-template-rows:repeat(5,max-content) 1fr max-content}
+nav{margin:0 var(--p) 14px}
+#splash .disc{width:min(60vw,50vh,440px)}
+}
+@media (min-width:640px) and (orientation:landscape){
+#app.tabs{padding-left:104px}
+nav{position:fixed;left:12px;top:12px;bottom:12px;width:88px;margin:0;grid-template-columns:none;grid-template-rows:repeat(var(--n),minmax(0,1fr))}
+nav button{min-height:0}
+nav .mid span{margin-top:0;box-shadow:none}
+main:is([data-p=start],[data-p=stopped],[data-p=fixnum])>.btn{width:100%}
+main[data-p=start]{padding-left:50%;padding-right:max(var(--p),6%)}
+main[data-p=start]>img{position:fixed;left:25%;top:50%;transform:translate(-50%,-50%);width:min(36vw,70vh,420px)!important}
+main[data-p=lecture]:has(>.vid){grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:repeat(4,max-content) minmax(max-content,1fr);padding-top:var(--p)}
+main[data-p=lecture]:has(>.vid)>*{grid-column:2}
+main[data-p=lecture]>.vid{grid-column:1!important;grid-row:1/span 5;width:100%;margin:0;border-radius:18px;overflow:hidden;align-self:start;max-height:calc(100vh - 2*var(--p))}
+main[data-p=lecture]:has(>.vid)>p{margin-top:0!important}
+main[data-p=lecture]:has(>.vid) :is(section,div):has(>.li){grid-template-columns:minmax(0,1fr)}
+main[data-p=quiz]{grid-template-rows:repeat(3,max-content) minmax(max-content,1fr) max-content}
+main[data-p=quiz]>:nth-child(4),main[data-p=quiz]>:nth-child(5){grid-column:auto}
+main[data-p=quiz]>:nth-child(6){display:none}
+#dq>.two{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:640px) and (max-height:480px){
+main{gap:16px;padding-top:14px}
+nav button{font-size:11px;gap:1px}nav .mid span{width:44px;height:44px}
+.slide{min-height:190px}
+}
+</style>
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<div id="app"></div><div id="splash" aria-hidden="true"></div><div id="toast" role="status"></div>
+<script src="web0.js"></script><script src="flavor.js"></script><script src="splash.js"></script><script src="bank.js"></script><script src="formulas.js"></script><script src="cloud.js"></script>
+<script>
+const CH = { 'Class 11': [['Sets','A∪B'],['Quadratic Equations','x²'],['Trigonometry','sin θ'],['Permutation and Combination','ⁿCᵣ'],['Straight Lines','y=mx'],['Circle','r²']],
+ 'Class 12': [['Relations and Functions','f(x)'],['Inverse Trigonometry','sin⁻¹'],['Matrices and Determinants','|A|'],['Differentiation','dy/dx'],['Integration','∫'],['Probability','P(A)']],
+ 'Class 9': [['Number Systems','√2'],['Coordinate Geometry','(x, y)'],['Lines and Angles','∠'],['Triangles','△'],['Surface Areas and Volumes','πr²h']],
+ 'Class 10': [['Real Numbers','HCF'],['Polynomials','p(x)'],['Linear Equations in Two Variables','x + y'],['Arithmetic Progressions','aₙ'],['Trigonometric Ratios','tan θ']],
+ 'Aptitude': [['Percentage','%'],['Profit and Loss','₹'],['Ratio and Average','a : b'],['Time and Work','1/n'],['Speed and Distance','d/t'],['Simple and Compound Interest','PRT'],['Reasoning','?']],
+ 'Teaching': [['Maths Pedagogy','123'],['Child Development','CDP']] };
+const ALLCH = Object.values(CH).flat().map(c => c[0]);
+const OTHER = 'Other topic';
+const signOf = n => Object.values(CH).flat().find(c => c[0] === n)?.[1] || '∑';
+const KEYS = ['live', 'lec', 'qs', 'ban', 'chs', 'bat', 'tst', 'ntc', 'nts', 'exm', 'syl', 'top']; // classes, lectures, questions, banners, chapters, batches, tests, notices, notes, exam dates, syllabus, toppers
+const blank = () => ({ v: 0, phone: '', ...Object.fromEntries(KEYS.map(k => [k, []])) });
+// What a student is preparing for, and the groups of chapters each one sees.
+const GROUPS = { Academic: ['Class 9', 'Class 10', 'Class 11', 'Class 12', 'Dropper'], Competitive: ['Defence', 'Teaching', 'Govt Job'] };
+const ALLCLS = Object.values(GROUPS).flat(), groupOf = c => Object.keys(GROUPS).find(g => GROUPS[g].includes(c)) || '';
+const VIEWS = { 'Class 9': ['Class 9'], 'Class 10': ['Class 10'], 'Class 11': ['Class 11', 'Class 12'], 'Class 12': ['Class 11', 'Class 12'], Dropper: ['Class 11', 'Class 12'], Defence: ['Class 11', 'Class 12', 'Aptitude'], Teaching: ['Teaching', 'Class 9', 'Class 10', 'Class 11', 'Class 12'], 'Govt Job': ['Aptitude', 'Class 9', 'Class 10'] };
+const viewsOf = c => VIEWS[c] || Object.keys(CH), viewOf = c => viewsOf(c).includes(c) ? c : viewsOf(c)[0];
+const ownCh = c => S.content.chs.filter(x => !c || !x.to.length || x.to.includes(c)).map(x => [x.n, '∑']); // chapters added by Sir
+const tabsOf = c => [...viewsOf(c), ...(ownCh(c).length ? ['More'] : [])], chOfTab = t => CH[t] || ownCh(TEACHER ? '' : S.cls);
+const chaptersOf = c => [...ownCh(c), ...(c === 'Class 11' || c === 'Class 12' ? CH[c] : viewsOf(c).flatMap(v => CH[v]))];
+const poolOf = c => { const L = chaptersOf(c).map(x => x[0]); return bank().filter(q => L.includes(q.ch)); };
+const fresh = () => ({ who: '', phone: '', at: 0, seenAt: 0, profDirty: false, stop: false, badnum: '', base: null, rv: 0, linked: false, stuSeen: 0, role: '', name: '', cls: '', pin: '', content: blank(), sent: 0, watched: {}, last: '', attempts: [], days: {}, daily: {}, saved: [], projects: [], url: '', key: '', email: '', uid: '', rt: '', cloudV: 0, dirty: false, synced: 0, imgUp: [], act: {}, acted: 0, note: {}, asked: 0, bat: '', tsub: {}, demoEnd: 0, demoOver: false, other: false, claim: 0, ntcSeen: 0, fee: null, look: 'Navy gold', big: false, wr: {}, cs: {}, dlog: [], dq: null, fk: {}, rev: {}, cq: {}, dseen: 0, askd: '', up: null, pv: null, par: null, parOff: '', dqs: 0, sqs: 0, hseen: 0, upi: null, pays: null });
+let S = fresh();
+try { S = Object.assign(S, JSON.parse(localStorage.rsaurix || '{}')); } catch (e) {}
+for (const k of KEYS) S.content[k] = S.content[k] || [];
+const save = () => { try { localStorage.rsaurix = JSON.stringify(S); return true; } catch (e) { toast('Storage of this browser is full. This was not saved.'); return false; } };
+// question text: plain, with maths written as $...$ (from AURIX Studio)
+let ktx = 0; const tx = s => { s = String(s ?? ''); if (!/\$[^$]+\$/.test(s)) return esc(s);
+  if (!window.katex) { if (!ktx) { ktx = 1; const l = document.createElement('link'), j = document.createElement('script'); l.rel = 'stylesheet'; l.href = 'lib/katex.min.css'; j.src = 'lib/katex.min.js'; j.onload = () => draw(); document.head.append(l, j); } return esc(s.replace(/\$/g, '')); }
+  return s.split(/(\$[^$]+\$)/).map(p => { if (!/^\$[^$]+\$$/.test(p)) return esc(p); try { return katex.renderToString(p.slice(1, -1), { throwOnError: false }); } catch (e) { return esc(p.slice(1, -1)); } }).join(''); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const dkey = (d = new Date()) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const native = o => { try { return webNative(o) || ''; } catch (e) { return ''; } };
+const good = u => /^https?:\/\/[^\s"'<>]+$/i.test(u || '');
+const paint = () => { const l = S.look === 'Navy gold' || S.look === 'Same as device' && native({ do: 'night' }) !== 'yes'; document.documentElement.dataset.t = l ? 'light' : 'dark'; document.documentElement.dataset.z = S.big ? 'big' : ''; native({ do: 'bars', light: l }); };
+const themeCard = () => `<section class="card"><h2>Colours</h2>${seg('theme', ['Navy gold', 'Dark', 'Same as device'], S.look)}<h2>Text size</h2>${seg('big', ['Normal', 'Big'], S.big ? 'Big' : 'Normal')}</section>`;
+// a page or part with nothing in it says so and offers the next step
+const zero = (t, b, a, v = '') => `<section class="card"><p style="font-size:16px">${t}</p>${b ? `<button class="btn ol sm" style="align-self:flex-start" data-a="${a}" data-v="${esc(v)}">${b}</button>` : ''}</section>`;
+// the last six tests as columns, oldest first. The list under it has the names and marks.
+const marks = L => { const Q = [...L].filter(x => x.m > 0).sort((a, b) => a.t - b.t).slice(-6), pc = x => Math.round(Math.max(0, x.s) / x.m * 100); return Q.length < 2 ? '' : `<div role="img" aria-label="${esc('Marks in the last ' + Q.length + ' tests: ' + Q.map(x => pc(x) + '%').join(', '))}"><div class="cols">${Q.map(x => `<div>${pc(x)}%<i style="height:${Math.round(pc(x) * .9)}px"></i></div>`).join('')}</div><div class="cold">${Q.map(x => `<span>${new Date(x.t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>`).join('')}</div></div>`; };
+const weekOf = () => { const d = new Date(), m = (d.getDay() + 6) % 7, W = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((n, i) => { const x = new Date(d); x.setDate(d.getDate() - m + i); return [n, S.days[dkey(x)]]; }), from = new Date(d.getFullYear(), d.getMonth(), d.getDate() - m).getTime(); return { W, n: W.filter(x => x[1]).length, t: S.attempts.filter(a => a.t >= from).length, l: Object.values(S.watched).filter(t => t >= from).length }; };
+const weekHome = () => { const w = weekOf(), c = (n, one, many) => n + ' ' + (n === 1 ? one : many); return `<button class="card" data-a="tab" data-v="profile"><span class="row sb"><b style="font-weight:600;font-size:18px">This week</b><span style="color:var(--m)">${I(IC.next, 20)}</span></span><span style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px" aria-hidden="true">${w.W.map(x => `<span style="height:10px;border-radius:5px;background:${x[1] ? 'var(--yt)' : 'var(--l)'}"></span>`).join('')}</span><span style="color:var(--s)">${w.n || w.t || w.l ? c(w.n, 'day', 'days') + ' studied, ' + c(w.t, 'test', 'tests') + ' taken, ' + c(w.l, 'lecture', 'lectures') + ' opened' : 'Open a lecture or take a test to start your week.'}</span></button>`; };
+let chv = 'Lectures';
+const yt = u => (String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|live\/|shorts\/|embed\/))([\w-]{11})/) || [])[1];
+let tt; function toast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 3200); }
+const I = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const IC = { back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', book: 'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14', test: 'M6 3h12v18H6zM9 9l1.500 1.500L13 8M9 15l1.500 1.500L13 14', user: 'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21c0-4 3.500-6.500 8-6.500s8 2.500 8 6.500', get: 'M12 4v11M7.500 10.500L12 15l4.500-4.500M4 15v5h16v-5', up: 'M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v5h16v-5', cam: 'M3 7h12v10H3zM15 11l6-3.500v9L15 13', play: 'M8 5l11 7-11 7z', calc: 'M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01', chat: 'M4 5h16v11H10l-5 4v-4H4z', note: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7', chart: 'M4 20h16M7 16v-4M12 16V7M17 16v-6', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z', plus: 'M12 5v14M5 12h14', more: 'M5 7h14M5 12h14M5 17h14', pic: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5', star: 'M12 4l2.500 5.200 5.700.8-4.100 4 1 5.700L12 17l-5.100 2.700 1-5.700-4.100-4 5.700-.8z' };
+
+// ---- content
+const liveEnd = l => l.t + l.d * 60000;
+const isLive = l => Date.now() > l.t - 600000 && Date.now() < liveEnd(l);
+// a class or lecture can be for chosen courses only; an empty list means everyone
+const forWho = (x, cls, bat) => !x.to?.length || x.to.includes(cls) || !!bat && x.to.includes('b:' + bat);
+const mine = x => TEACHER || forWho(x, S.cls, S.bat);
+const batName = id => S.content.bat.find(b => b.id === id)?.n || 'Deleted batch', batOf = to => (to || []).filter(x => x.startsWith('b:'));
+const toText = to => { const t = to || []; if (!t.length) return 'Everyone'; const out = []; for (const g in GROUPS) { const c = GROUPS[g].filter(x => t.includes(x)); out.push(...(c.length === GROUPS[g].length ? [g] : c)); } return [...out, ...batOf(t).map(b => batName(b.slice(2)))].join(', '); };
+const upcoming = () => S.content.live.filter(l => mine(l) && liveEnd(l) > Date.now()).sort((a, b) => a.t - b.t);
+const lectures = ch => [...S.content.lec, ...S.content.live.filter(l => l.rec && yt(l.url) && liveEnd(l) <= Date.now()).map(l => ({ id: l.id, ch: l.ch, title: l.title, url: l.url, at: l.t, by: l.by, to: l.to }))].filter(l => mine(l) && (!ch || l.ch === ch)).sort((a, b) => a.at - b.at);
+const bank = () => [...S.content.qs, ...BANK];
+const when = t => { const d = new Date(t), n = new Date(), tm = new Date(n); tm.setDate(n.getDate() + 1); const h = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase(); return (dkey(d) === dkey(n) ? 'Today' : dkey(d) === dkey(tm) ? 'Tomorrow' : d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) + ', ' + h; };
+function decode(text) {
+  const m = String(text).match(/RSAURIX:([\w-]+):END/); if (!m) return null;
+  try {
+    const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, x => x.charCodeAt(0))));
+    return Object.assign(clean(j), { cloud: dbok(j.cloud) && keyok(j.key) ? j.cloud : '', key: keyok(j.key) ? j.key : '' });
+  } catch (e) { return null; }
+}
+function clean(c) {
+    const str = (x, n = 400) => String(x ?? '').slice(0, n), id = x => str(x, 24).replace(/\W/g, ''), arr = x => Array.isArray(x) ? x : [], to0 = x => [...ALLCLS.filter(c => arr(x.to).includes(c)), ...new Set(arr(x.to).filter(b => /^b:\w{1,24}$/.test(b)))], chs = arr(c.chs).slice(0, 60).map(h => ({ id: id(h.id), n: str(h.n, 60).trim(), to: to0(h) })).filter(h => h.n && !ALLCH.includes(h.n)), names = new Set(chs.map(h => h.n)), okc = x => ALLCH.includes(x.ch) || names.has(x.ch), okl = x => okc(x) || x.ch === OTHER, to = to0, okq = q => q.num ? Number.isFinite(+q.a) : arr(q.o).length === 4 && q.a >= 0 && q.a < 4, qv = q => ({ q: str(q.q, 1500), o: q.num ? [] : q.o.map(x => str(x)), a: q.num ? +q.a : q.a | 0, s: str(q.s, 1500), ...(q.num ? { num: 1 } : {}), ...(/^\w{4,24}$/.test(q.im || '') ? { im: q.im } : {}) });
+    return { chs, bat: arr(c.bat).slice(0, 60).map(b => ({ id: id(b.id), n: str(b.n, 40).trim() })).filter(b => b.id && b.n),
+      tst: arr(c.tst).filter(t => +t.t && +t.c).map(t => ({ id: id(t.id), n: str(t.n, 120), t: +t.t, d: +t.d || 60, c: t.c | 0, p: +t.p || 4, g: +t.g || 0, res: +t.res || 0, by: str(t.by, 40), to: to(t), ...(t.sc ? { sc: str(t.sc, 80) } : {}) })),
+      ntc: arr(c.ntc).slice(-60).map(n => ({ id: id(n.id), title: str(n.title, 120), b: str(n.b, 1000), at: +n.at || 0, to: to(n) })),
+      nts: arr(c.nts).filter(n => okl(n) && good(n.url)).map(n => ({ id: id(n.id), ch: n.ch, title: str(n.title, 120), url: n.url, k: n.k === 'DPP' ? 'DPP' : 'Notes', at: +n.at || 0, to: to(n) })), v: +c.v || 0, phone: str(c.phone, 15).replace(/\D/g, ''),
+      live: arr(c.live).filter(l => okl(l) && good(l.url) && +l.t).map(l => ({ id: id(l.id), ch: l.ch, title: str(l.title), url: l.url, t: +l.t, d: +l.d || 90, rec: !!l.rec, by: str(l.by, 40), to: to(l), ...(good(l.pdf) ? { pdf: l.pdf } : {}), ...(l.tp ? { tp: str(l.tp, 3000) } : {}), ...(arr(l.qz).length ? { qz: arr(l.qz).slice(0, 10).filter(okq).map(qv) } : {}) })),
+      lec: arr(c.lec).filter(l => okl(l) && good(l.url)).map(l => ({ id: id(l.id), ch: l.ch, title: str(l.title), url: l.url, notes: good(l.notes) ? l.notes : '', dpp: good(l.dpp) ? l.dpp : '', at: +l.at || 0, by: str(l.by, 40), to: to(l), ...(l.tp ? { tp: str(l.tp, 3000) } : {}) })),
+      qs: arr(c.qs).filter(q => okc(q) && okq(q)).map(q => ({ id: id(q.id), ch: q.ch, ...qv(q), ...(q.y ? { y: str(q.y, 40) } : {}) })),
+      exm: arr(c.exm).filter(e => +e.t && e.n).slice(0, 40).map(e => ({ id: id(e.id), n: str(e.n, 80), t: +e.t, to: to(e) })),
+      syl: arr(c.syl).filter(x => okc(x) && (ALLCLS.includes(x.g) || /^b:\w{1,24}$/.test(x.g)) && (x.s === 1 || x.s === 2)).slice(0, 1500).map(x => ({ id: str(x.id, 24).replace(/\W/g, ''), g: x.g, ch: x.ch, s: x.s })),
+      top: arr(c.top).slice(-12).map(t => ({ id: id(t.id), n: str(t.n, 80), at: +t.at || 0, to: to(t), L: arr(t.L).slice(0, 10).map(x => ({ u: str(x.u, 40), n: str(x.n, 60), s: +x.s || 0 })) })),
+      ban: arr(c.ban).slice(0, 8).map(b => ({ id: id(b.id), title: str(b.title, 120), line: str(b.line, 160), btn: str(b.btn, 24), url: good(b.url) ? b.url : '', img: !!b.img })) };
+}
+function merge(c) { for (const k of KEYS) { const have = new Set(S.content[k].map(x => x.id)); S.content[k].push(...c[k].filter(x => !have.has(x.id))); } if (!S.content.phone) S.content.phone = c.phone; }
+function importText(t) {
+  const c = decode(t);
+  if (!c) { toast(/RSAURIX:/.test(t) ? 'The message is incomplete. Copy the whole message again.' : 'No RS AURIX invite found. Copy the whole message.'); return false; }
+  const { cloud, key } = c; delete c.cloud; delete c.key;
+  if (TEACHER && S.role) { if (cloud) { toast('This is an invite message. Send it to students or faculty.'); return false; } merge(c); if (changed()) toast('Added to your content'); return true; }
+  // once connected, a message from anyone else cannot change where the app connects
+  if (S.uid || CLOUD.url) { toast('This app is already connected'); return false; }
+  if (!cloud) { toast('This is an old message. Ask for a new invite.'); return false; }
+  Object.assign(S, { url: cloud, key, linked: true }); save(); return true;
+}
+
+// ---- navigation
+let stack = [{ p: 'home' }], quiz = null, timer = null, cls = viewOf(S.cls), form = {}, open1 = null;
+const cur = () => stack[stack.length - 1];
+function go(p, a = {}) { stack.push({ p, ...a }); draw(true); }
+function tab(p) { stack = p === 'home' ? [{ p }] : [{ p: 'home' }, { p }]; draw(true); }
+function back() { if (stack.length > 1) stack.pop(); draw(true); }
+function goBack() {
+  if (cur().p === 'quiz' && quiz && !quiz.done) { if (!confirm(quiz.tid ? 'Leave this test? Your answers are saved. You can come back till the test ends.' : 'Leave this test? Your answers will be lost.')) return true; endTimer(); quiz = null; }
+  if (stack.length > 1) { back(); return true; }
+  return false;
+}
+// Pages on the bottom bar have no back button. The teacher app sets its own bar.
+let TABS = () => [['home', 'Home', 'home'], ['courses', 'Courses', 'book'], ['live', 'Live', 'cam'], ['tests', 'Tests', 'test'], ['profile', 'Profile', 'user']];
+const onTab = () => stack.length < 3 && TABS().some(t => t[0] === cur().p);
+const top_ = t => onTab() ? `<h1>${esc(t)}</h1>` : `<div class="top"><button class="ic" data-a="back" aria-label="Back">${I(IC.back)}</button><h1>${esc(t)}</h1></div>`;
+const li = (t, s, a, v = '') => `<button class="li" data-a="${a}" data-v="${esc(v)}"><span class="g"><b>${esc(t)}</b>${s ? `<span class="mut">${esc(s)}</span>` : ''}</span><span style="color:var(--m)">${I(IC.next, 20)}</span></button>`;
+const seg = (name, opts, v) => `<div class="seg">${opts.map(o => `<button data-a="seg" data-n="${name}" data-v="${esc(o)}" class="${o === v ? 'on' : ''}" aria-pressed="${o === v}">${esc(o)}</button>`).join('')}</div>`;
+
+const chips = (name, opts, v) => `<div class="chips">${opts.map(o => `<button data-a="seg" data-n="${name}" data-v="${esc(o)}" class="${[].concat(v).includes(o) ? 'on' : ''}" aria-pressed="${[].concat(v).includes(o)}">${esc(o)}</button>`).join('')}</div>`;
+const course = () => { const g = form.cat || groupOf(S.cls), cap = t => `<span style="font-size:15px;font-weight:500">${t}</span>`; return `<div style="display:flex;flex-direction:column;gap:8px">${cap('Preparing for')}${seg('cat', Object.keys(GROUPS), g)}</div>${g ? `<div style="display:flex;flex-direction:column;gap:8px">${cap(g === 'Academic' ? 'Class' : 'Exam')}${chips('cls', GROUPS[g], S.cls)}</div>` : ''}`; };
+const tabSel = (T, v) => T.length < 2 ? '' : T.length > 3 ? chips('view', T, v) : seg('view', T, v);
+const inp = (l, n, v = '', x = '') => `<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
+
+
+const pwd = (l, ac) => inp(l, 'pw', '', `type="password" maxlength="100" autocomplete="${ac}"`) + `<label style="flex-direction:row;align-items:center;gap:12px;min-height:44px"><input type="checkbox" id="eye" style="width:24px;min-height:24px;height:24px;accent-color:var(--y);flex:none">Show password</label>`;
+const connectForm = () => `<p>Copy the whole invite message from WhatsApp, then tap the button.</p><button class="btn" data-a="paste">Paste invite</button><label>Or paste it here<textarea id="code" rows="3"></textarea></label><button class="btn gh" data-a="addcode">Continue</button>`;
+const P = {
+  start() {
+    const top = `<div style="flex:1"></div><img data-a="open" data-v="https://rsaurix.live" role="button" tabindex="0" src="logo.webp" alt="RS AURIX, open the website" style="width:min(200px,50vw);align-self:center">`, end = '<div style="flex:1"></div>';
+    if (!S.url || !S.key) return top + `<div style="text-align:center"><h1>Welcome to RS AURIX</h1><p class="mut" style="font-size:16px;margin-top:6px">Learn with Rahul Sir</p></div>` + connectForm() + end;
+    const f = form, cl = course(), nm = inp('Your name', 'name', f.name ?? S.name, 'maxlength="40" autocomplete="name"') + cl + inp('Mobile number', 'mob', f.mob ?? S.phone, 'type="tel" inputmode="tel" maxlength="18" autocomplete="tel"');
+    if (S.uid) return top + `<h1 style="text-align:center">Complete your profile</h1>` + nm + `<p class="err" id="err"></p><button class="btn" data-a="saveprof">Continue</button><button class="link" data-a="logout">Log out</button>` + end;
+    return top + `<h1 style="text-align:center">Create your account</h1>` + nm + inp('Email', 'em', f.em, 'type="email" autocapitalize="off" autocomplete="email"') + pwd('Password, at least 6 characters', 'new-password') + `<p class="err" id="err"></p><button class="btn" data-a="signup">Sign up</button><button class="link" data-a="go" data-v="login">I already have an account. Log in</button><button class="link" data-a="go" data-v="psign">I am a parent</button>` + end; },
+  connect() { return top_('Connect to RS AURIX') + connectForm(); },
+  login() { return top_('Log in') + inp('Email', 'em', form.em ?? S.email, 'type="email" autocapitalize="off" autocomplete="username"') + pwd('Password', 'current-password') + `<p class="err" id="err"></p><button class="btn" data-a="signin">Log in</button><button class="link" data-a="forgot">Forgot password</button>`; },
+  fixnum() { return `<div style="flex:1"></div><h1 style="text-align:center">Correct your mobile number</h1><p style="text-align:center">We could not reach you on ${esc(S.phone)}. Enter the right number to open the app again.</p>${inp('Mobile number', 'mob', form.mob ?? '', 'type="tel" inputmode="tel" maxlength="18" autocomplete="tel"')}<p class="err" id="err"></p><button class="btn" data-a="savenum">Save number</button><button class="link" data-a="refresh">Is this number right? Tell Rahul Sir, then check again</button><button class="link" data-a="logout">Log out</button><div style="flex:1"></div>`; },
+  stopped() { return `<div style="flex:1"></div><h1 style="text-align:center">Your access is stopped</h1><p style="text-align:center">Please talk to Rahul Sir. When he allows you again, the app will open.</p><button class="btn" data-a="refresh">Check again</button><button class="link" data-a="logout">Log out</button><button class="link" data-a="go" data-v="delme">Delete my account</button><div style="flex:1"></div>`; },
+  home() {
+    const up = upcoming(), l = up[0], all = lectures(), last = all.find(x => x.id === S.last), show = [...(last ? [last] : []), ...[...all].reverse().filter(x => x !== last)].slice(0, 8);
+    const pool = poolOf(S.cls);
+    const slides = [tstSlide(), l ? `<section class="gold slide"><svg width="230" height="236" viewBox="0 0 230 236" aria-hidden="true" style="position:absolute;right:0;top:0;opacity:.28"><circle cx="164" cy="104" r="56" stroke-width="2.500"/><path d="M139.200 0L239.200 100" stroke-width="2.500"/></svg>
+      ${isLive(l) ? '<span class="live" style="background:var(--k);color:#FFB9A8;position:relative">Live now</span>' : `<span style="font-size:14px;font-weight:600;position:relative">Live class, ${when(l.t)}</span>`}
+      <div style="position:relative;max-width:240px"><div style="font-size:26px;line-height:30px;font-weight:700;overflow-wrap:anywhere">${esc(l.title)}</div><div style="font-size:14px;margin-top:4px">${esc(l.ch)}, ${esc(l.by || 'Rahul Sir')}</div></div>
+      <div class="row" style="position:relative;gap:10px;flex-wrap:wrap"><button class="btn dk sm" data-a="join" data-v="${l.id}">Join class</button>${isLive(l) ? '' : `<button class="btn sm" style="border:1.5px solid var(--k)" data-a="cal" data-v="${l.id}">Remind me</button>`}</div></section>` : '',
+      ...S.content.ban.map(b => banner(b)),
+      !pool.length ? '' : `<section class="slide hero" style="border-radius:24px;padding:20px;display:flex;flex-direction:column"><div style="font-size:14px;font-weight:600;color:var(--yt)">${esc(S.cls)}</div><div><div style="font-size:26px;line-height:30px;font-weight:700">Mixed test</div><div style="color:var(--s);margin-top:4px">12 questions, 20 minutes</div></div><button class="btn sm" style="align-self:flex-start" data-a="mix">Start test</button></section>`];
+    return `<div class="row sb"><div class="row" data-a="open" data-v="https://rsaurix.live" role="button" tabindex="0" aria-label="RS AURIX, open the website" style="gap:10px"><img src="logo.webp" alt="" width="48" height="48"><div><div style="font-size:18px;line-height:22px;font-weight:700;letter-spacing:.08em">RS <span style="color:var(--yt)">AURIX</span></div><div class="mut">Hello, ${esc(S.name.split(' ')[0].slice(0, 16))}</div></div></div><button class="ic" data-a="refresh" aria-label="Get new classes">${I(IC.get)}</button></div>
+    <div class="car">${slides.join('')}</div>
+    ${demoHome()}${doubtHome()}${quizHome()}${ntcHome()}${topHome()}${examHome()}${!TEACHER && noteState() !== 'on' ? `<button class="card" style="flex-direction:row;align-items:center;gap:12px;padding:12px 18px" data-a="noteon"><span style="flex:1"><b style="font-weight:600">Class reminders are off</b></span><span style="color:var(--yt);font-weight:600">Turn on</span></button>` : ''}
+    <div class="grid">${TOOLS().slice(0, 6).map(x => gt(...x)).join('')}</div><button class="link" style="margin-top:-8px" data-a="go" data-v="tools">All study tools</button>
+    ${dailyCard()}
+    ${TEACHER ? '' : weekHome()}
+    ${show.length ? `<section style="display:flex;flex-direction:column;gap:12px"><h2>Lectures</h2><div class="car">${show.map(x => vcard(x, x === last)).join('')}</div></section>` : ''}
+    ${up.length > 1 ? `<section><h2>Next classes</h2>${up.slice(1, 4).map(x => li(x.title, when(x.t), 'cal', x.id)).join('')}</section>` : ''}`; },
+  live() { const up = upcoming(), past = S.content.live.filter(l => mine(l) && l.rec && yt(l.url) && liveEnd(l) <= Date.now()).sort((a, b) => b.t - a.t); return `<h1>Live classes</h1>${up.length ? up.map(l => `<section class="card">${isLive(l) ? '<span class="live">Live now</span>' : `<span style="color:var(--yt);font-weight:600">${when(l.t)}</span>`}<div><b style="font-size:20px;line-height:25px;font-weight:600;display:block;overflow-wrap:anywhere">${esc(l.title)}</b><span class="mut">${esc(l.ch)}, ${esc(l.by || 'Rahul Sir')}, ${l.d} minutes</span></div><div class="row" style="gap:10px"><button class="btn sm" data-a="join" data-v="${l.id}">Join class</button>${isLive(l) ? '' : `<button class="btn ol sm" data-a="cal" data-v="${l.id}">Remind me</button>`}</div></section>`).join('') : `<section class="card"><h2>No live class scheduled</h2><p style="color:var(--s)">New classes from Sir appear here.</p><button class="btn ol" data-a="refresh">Check for new classes</button></section>`}${past.length ? `<section><h2>Recordings</h2>${past.map(l => li(l.title, l.ch, 'lec', l.id)).join('')}</section>` : ''}`; },
+  notes() { const L = lectures().filter(l => l.notes || l.dpp).reverse(), N = S.content.nts.filter(mine).sort((a, b) => b.at - a.at); return top_('Notes and DPP') + (N.length ? `<div>${N.map(noteRow).join('')}</div>` : '') + (L.length || N.length ? L.map(l => `<div class="card"><div><b style="font-weight:600">${esc(l.title)}</b><div class="mut">${esc(l.ch)}</div></div><div class="two">${l.notes ? `<button class="btn gh" data-a="open" data-v="${esc(l.notes)}">Notes</button>` : ''}${l.dpp ? `<button class="btn gh" data-a="open" data-v="${esc(l.dpp)}">DPP</button>` : ''}</div></div>`).join('') : zero('Notes and DPP from Sir appear here.', 'See lectures', 'tab', 'courses')); },
+  formulas() { const T = viewsOf(TEACHER ? '' : S.cls).filter(t => CH[t].some(c => FORMULAS[c[0]])), t = T.includes(cls) ? cls : T[0]; return top_('Formulas') + tabSel(T, t) + `<div>${CH[t].filter(c => FORMULAS[c[0]]).map(c => `<button class="li" data-a="fch" data-v="${esc(c[0])}"><span class="tile math">${c[1]}</span><span class="g"><b>${esc(c[0])}</b></span><span style="color:var(--m)">${I(IC.next, 20)}</span></button>`).join('')}</div>`; },
+  fch({ ch }) { return top_(ch) + `<div>${FORMULAS[ch].map(f => `<div class="fx">${esc(f)}</div>`).join('')}</div><button class="btn" data-a="quiz" data-v="${esc(ch)}">Practice this chapter</button>`; },
+  calc() { return top_('Marks calculator') + `<p>Correct answers get +4 and wrong answers get −1.</p><div class="two">${inp('Correct', 'cr', '', 'inputmode="numeric" maxlength="3"')}${inp('Wrong', 'wr', '', 'inputmode="numeric" maxlength="3"')}</div>${inp('Total questions', 'tq', '75', 'inputmode="numeric" maxlength="3"')}<p class="err" id="err"></p><button class="btn" data-a="calcok">Calculate</button><div id="cres"></div>`; },
+  courses() { const T = tabsOf(TEACHER ? '' : S.cls); if (!T.includes(cls)) cls = T[0]; return `<h1>${['Class 11', 'Class 12', 'Dropper'].includes(S.cls) ? 'JEE Mathematics' : 'Courses'}</h1><input type="search" id="find" aria-label="Search chapters" placeholder="Search chapters">${tabSel(T, cls)}<div id="chl">${chl('')}</div>`; },
+  chapter({ ch }) {
+    const L = lectures(ch), n = bank().filter(q => q.ch === ch).length, F = FORMULAS[ch], N = S.content.nts.filter(x => mine(x) && x.ch === ch).sort((a, b) => b.at - a.at), T = ['Lectures', 'Notes', ...(n ? ['Test'] : []), ...(F ? ['Formulas'] : [])], v = T.includes(chv) ? chv : 'Lectures';
+    const own = [...L].reverse().flatMap(l => [['notes', 'Notes'], ['dpp', 'DPP']].filter(k => l[k[0]]).map(k => noteRow({ url: l[k[0]], title: l.title, k: k[1], ch }))), other = n ? ['Practice questions', 'quiz', ch] : ['Ask a doubt', 'doubt', ch];
+    return top_(ch) + seg('chv', T, v) + (v === 'Lectures' ? L.length ? `<section>${L.map((l, i) => `<button class="li" data-a="lec" data-v="${l.id}"><span class="tile" style="width:44px;height:44px;border-radius:22px">${i + 1}</span><span class="g"><b>${esc(l.title)}</b></span><span class="mut">${S.watched[l.id] ? 'Watched' : ''}</span></button>`).join('')}</section>` : zero('No lectures yet. New lectures appear here by themselves.', ...other)
+      : v === 'Notes' ? N.length || own.length ? `<section>${N.map(noteRow).join('') + own.join('')}</section>` : zero('No notes for this chapter yet.', ...other)
+      : v === 'Test' ? (A => `<section class="gold"><div style="font-size:24px;line-height:29px;font-weight:700">Chapter test</div><div>${n} ${n === 1 ? 'question' : 'questions'}, +4 and −1</div><button class="btn dk" data-a="quiz" data-v="${esc(ch)}">Start test</button></section>${A.length ? `<section class="card"><h2>Your marks here</h2>${marks(A)}<div>${A.slice(-6).reverse().map(a => `<div class="row sb" style="min-height:40px"><span>${when(a.t)}</span><b style="font-weight:600">${a.s}/${a.m}</b></div>`).join('')}</div></section>` : ''}`)(S.attempts.filter(a => a.name === ch))
+      : `<div>${F.map(f => `<div class="fx">${esc(f)}</div>`).join('')}</div>${n ? `<button class="btn" data-a="quiz" data-v="${esc(ch)}">Practice this chapter</button>` : ''}`); },
+  lecture({ id }) { const l = lectures().find(x => x.id === id); if (!l) return top_('Lecture') + '<p>This lecture was removed.</p>'; const y = yt(l.url), L = lectures(l.ch), nx = L[L.indexOf(L.find(x => x.id === id)) + 1];
+    return `${y ? `<div class="vid"><iframe src="https://www.youtube.com/embed/${y}?rel=0&playsinline=1&origin=${location.origin}" title="${esc(l.title)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>` : ''}${top_(l.title)}<p class="mut" style="font-size:15px;margin-top:-14px">${esc(l.ch)}, ${esc(l.by || 'Rahul Sir')}</p>
+    <button class="btn ${y ? 'ol' : ''}" data-a="open" data-v="${esc(l.url)}">${y ? 'Open in YouTube' : 'Open video'}</button>
+    <div class="two">${l.notes ? `<button class="btn gh" data-a="open" data-v="${esc(l.notes)}">Notes</button>` : ''}${l.dpp ? `<button class="btn gh" data-a="open" data-v="${esc(l.dpp)}">DPP</button>` : ''}<button class="btn gh" data-a="doubt" data-v="${esc(l.title)}">Ask doubt</button>${bank().some(q => q.ch === l.ch) ? `<button class="btn gh" data-a="quiz" data-v="${esc(l.ch)}">Practice</button>` : ''}</div>
+    ${nx ? `<section><h2>Next lecture</h2>${li(nx.title, '', 'lec', nx.id)}</section>` : ''}`; },
+  tests() { const A = S.attempts.slice(-6).reverse(); return `<h1>Tests</h1>${tstTop()}${!poolOf(S.cls).length ? `<section class="card"><h2>Tests for ${esc(S.cls)} are coming soon</h2><p style="color:var(--s)">Till then, watch your live classes and lectures.</p></section>` : `<section class="gold"><div><div style="font-size:14px;font-weight:600">${esc(S.cls)}</div><div style="font-size:24px;line-height:29px;font-weight:700;margin-top:4px">Mixed test</div></div><div style="display:flex;gap:28px;font-size:14px"><span><b style="font-size:22px;display:block">12</b>questions</span><span><b style="font-size:22px;display:block">20</b>minutes</span><span><b style="font-size:22px;display:block">+4, −1</b>marking</span></div><button class="btn dk" data-a="mix">Start test</button></section>`}
+    <section><h2>Your results</h2>${A.length > 1 ? `<div style="padding:14px 0 10px">${marks(S.attempts)}</div>` : ''}${A.length ? A.map(a => `<div class="li" style="display:block"><div class="row sb"><b>${esc(a.name)}</b><b>${a.s}/${a.m}</b></div><div class="bar" style="margin-top:8px"><i style="width:${Math.max(0, a.s / a.m * 100)}%"></i></div></div>`).join('') : '<p class="mut" style="padding:10px 0;font-size:16px">Your scores appear here after your first test.</p>'}</section>
+    ${tstPast()}
+    ${!poolOf(S.cls).length ? '' : `<section><h2>Chapter tests</h2>${chaptersOf(S.cls).filter(c => bank().some(q => q.ch === c[0])).map(c => li(c[0], bank().filter(q => q.ch === c[0]).length + ' questions', 'quiz', c[0])).join('')}</section>`}`; },
+  quiz() { const z = quiz, q = z.qs[z.i]; return `<div class="row sb"><button class="ic" data-a="quit" aria-label="Leave test">${I(IC.back)}</button><b style="font-weight:600">${z.i + 1} of ${z.qs.length}</b><b id="clock" style="font-weight:600;color:var(--yt);min-width:64px;text-align:right;font-variant-numeric:tabular-nums">${clock()}</b></div><div class="bar"><i style="width:${(z.i + 1) / z.qs.length * 100}%"></i></div>${subBar()}<p class="mut">${esc(q.ch)}${q.y ? ', ' + esc(q.y) : ''}</p><div style="font-size:20px;line-height:28px;white-space:pre-line">${tx(q.q)}</div>${qim(q)}
+    <div style="display:flex;flex-direction:column;gap:10px">${q.num ? `<label>Your answer is a number<span class="row" style="gap:8px"><input name="numans" value="${esc(z.ans[z.i] ?? '')}" inputmode="decimal" autocomplete="off" maxlength="12" style="flex:1;min-width:0;font-size:22px"><button class="btn gh sm" style="flex:none" data-a="minus" aria-label="Change the sign">+/−</button></span></label>` : ''}${q.o.map((o, i) => `<button class="opt ${z.ans[z.i] === i ? 'on' : ''}" aria-pressed="${z.ans[z.i] === i}" data-a="ans" data-v="${i}"><i>${'ABCD'[i]}</i><span>${tx(o)}</span></button>`).join('')}</div>${markBtn()}<div style="flex:1"></div>
+    <div class="two"><button class="btn gh" data-a="prev" ${z.i ? '' : 'disabled'}>Previous</button>${z.i < z.qs.length - 1 ? '<button class="btn" data-a="nextq">Next</button>' : '<button class="btn" data-a="submit">Submit test</button>'}</div>${palette()}`; },
+  result() { const z = quiz; return top_('Result') + `<section class="gold"><div style="font-size:15px;font-weight:600">${esc(z.name)}</div><div style="font-size:48px;line-height:50px;font-weight:700">${z.score}/${z.qs.length * 4}</div><div>${z.right} correct, ${z.wrong} wrong, ${z.qs.length - z.right - z.wrong} skipped</div></section>${timeCard(z.qs, z.qs.map((q, i) => z.ans[i]), z.qs.map((q, i) => Math.round((z.tm?.[i] || 0) / 1000)))}
+    <section style="display:flex;flex-direction:column;gap:14px"><h2>Solutions</h2>${z.qs.map((q, i) => qcard(q, z.ans[i], i + 1)).join('')}</section>`; },
+  saved() { const Q = bank().filter(q => S.saved.includes(q.id)); return top_('Saved questions') + (Q.length ? Q.map(q => qcard(q)).join('') : zero('Tap Save on any solution to keep the question here.', 'Take a test', 'tab', 'tests')); },
+  profile() { const { W, n } = weekOf();
+    return `<div class="row"><div style="width:72px;height:72px;border-radius:36px;background:var(--y);color:var(--k);font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center" aria-hidden="true">${esc((S.name[0] || 'R').toUpperCase())}</div><div style="min-width:0"><h1 style="font-size:26px;overflow-wrap:anywhere">${esc(S.name)}</h1><p class="mut" style="overflow-wrap:anywhere">${esc(S.cls)}${S.email ? ', ' + esc(S.email) : ''}</p></div></div>
+    <section class="card"><h2>This week</h2><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:13px;color:var(--s)">${W.map(x => `<div><div style="height:36px;border-radius:10px;border:1px solid ${x[1] ? 'var(--y)' : 'var(--b)'};background:${x[1] ? 'var(--y)' : 'none'};margin-bottom:6px"></div>${x[0]}</div>`).join('')}</div><p style="color:var(--s)">${n} ${n === 1 ? 'day' : 'days'} studied</p></section>
+    ${course()}${themeCard()}
+    <div>${li('Check for new classes', '', 'refresh')}${TEACHER ? '' : li('My fees', '', 'fees')}${li('Notices', '', 'go', 'notices')}${li('Saved questions', '', 'go', 'saved')}${li('My doubts', '', 'go', 'doubts')}${li('About', '', 'go', 'about')}${TEACHER ? '' : li('Privacy policy', '', 'open', PRIV) + li('Log out', '', 'logout') + li('Delete my account', '', 'go', 'delme')}</div>`; },
+  about() { return top_('About') + `<img data-a="open" data-v="https://rsaurix.live" role="button" tabindex="0" src="logo.webp" alt="RS AURIX, open the website" style="width:min(300px,70vw);align-self:center"><p style="text-align:center">RS AURIX<br><span class="mut">Powered by The Way of JEE</span></p>`; },
+};
+const chl = f => { const L = [...chOfTab(cls), ...(lectures(OTHER).length ? [[OTHER, '…']] : [])].filter(c => c[0].toLowerCase().includes(f.toLowerCase())); return L.length ? L.map(c => `<button class="li" data-a="ch" data-v="${esc(c[0])}"><span class="tile math">${c[1]}</span><span class="g"><b>${esc(c[0])}</b><span class="mut">${lectures(c[0]).length} ${lectures(c[0]).length === 1 ? 'lecture' : 'lectures'}${c[0] === OTHER ? '' : ', ' + bank().filter(q => q.ch === c[0]).length + ' questions'}</span></span><span style="color:var(--m)">${I(IC.next, 20)}</span></button>`).join('') : '<p class="mut" style="font-size:16px">No chapter found.</p>'; };
+const gt = (ic, t, c, a, v = '') => `<button class="gt" data-a="${a}" data-v="${v}"><span style="color:${c}">${I(IC[ic], 24)}</span>${t}</button>`;
+// a question has four options, or (num) a number as its answer; im is the id of its picture, pd a picture not sent yet
+const isOk = (q, a) => a !== undefined && a !== '' && (q.num ? Math.abs(parseFloat(a) - q.a) < .0051 : +a === +q.a), ansT = q => q.num ? esc(q.a) : tx(q.o[q.a]), qk = q => q.q + (q.im || q.pd?.slice(-60) || '');
+const qim = q => q.im || q.pd ? `<button class="qim" data-a="zoom" aria-label="Open the picture larger"><img ${q.pd ? `src="${okPic(q.pd) ? q.pd : ''}"` : `data-im="${esc(q.im)}"`} alt="Picture for this question"></button>` : '';
+const noteRow = n => n.id && n.k === 'DPP' && !TEACHER && S.role === 'student' ? dppRow(n) : `<button class="li" data-a="open" data-v="${esc(n.url)}"><span class="g"><b>${esc(n.title)}</b><span class="mut">${n.k}, ${esc(n.ch)}</span></span><span style="color:var(--m)">${I(IC.next, 20)}</span></button>`;
+const vcard = (l, on) => { const y = yt(l.url); return `<button class="vc" data-a="lec" data-v="${l.id}"><span class="th" ${y ? `style="background-image:url(https://i.ytimg.com/vi/${y}/mqdefault.jpg)"` : ''}>${y ? '' : I(IC.play, 40)}</span><span class="bd"><b>${esc(l.title)}</b><span class="mut">${on ? 'Continue watching' : esc(l.ch)}</span></span></button>`; };
+const pic = id => { try { return localStorage['rsimg_' + id] || ''; } catch (e) { return ''; } };
+const banner = b => { const p = b.img && pic(b.id), bt = b.url ? `<button class="btn sm" style="flex:none" data-a="open" data-v="${esc(b.url)}">${esc(b.btn || 'Open')}</button>` : '';
+  return p ? `<section class="slide poster"><img src="${p}" alt="${esc(b.title)}"><div class="cap"><div style="flex:1;min-width:0"><b style="font-weight:600;overflow-wrap:anywhere;display:block">${esc(b.title)}</b>${b.line ? `<span class="mut">${esc(b.line)}</span>` : ''}</div>${bt}</div></section>`
+  : `<section class="slide" style="background:#EEEDE8;color:#0B1B3F;border-radius:24px;padding:20px;display:flex;flex-direction:column"><img data-a="open" data-v="https://rsaurix.live" role="button" tabindex="0" src="logo.webp" alt="RS AURIX, open the website" width="52" height="52"><div><div style="font-size:25px;line-height:30px;font-weight:700;overflow-wrap:anywhere">${esc(b.title)}</div>${b.line ? `<div style="margin-top:4px">${esc(b.line)}</div>` : ''}</div>${b.url ? `<button class="btn sm" style="align-self:flex-start;background:#0B1B3F;color:#fff" data-a="open" data-v="${esc(b.url)}">${esc(b.btn || 'Open')}</button>` : '<span></span>'}</section>`; };
+const qcard = (q, a, n) => `<div class="card"><div class="row sb"><span class="mut">${n ? 'Question ' + n : esc(q.ch)}${q.y ? ', ' + esc(q.y) : ''}</span><button data-a="star" data-v="${q.id}" style="min-height:44px;color:var(--yt);font-weight:600;display:flex;align-items:center;gap:6px">${I(IC.star, 18)}${S.saved.includes(q.id) ? 'Saved' : 'Save'}</button></div><div style="font-size:17px;white-space:pre-line">${tx(q.q)}</div>${qim(q)}<div>${a !== undefined ? `<div class="${isOk(q, a) ? '' : 'err'}" style="font-size:16px">Your answer: ${q.num ? esc(a) : tx(q.o[a])}</div>` : ''}<div style="color:var(--yt);font-weight:600">Answer: ${ansT(q)}</div></div>${q.s ? `<div style="color:var(--s);white-space:pre-line">${tx(q.s)}</div>` : ''}</div>`;
+
+
+function draw(scroll) {
+  const app = document.getElementById('app'); let c = cur();
+  if (!S.role && !['login', 'connect', 'psign'].includes(c.p)) c = { p: 'start' };
+  const del = c.p === 'delme'; // open to everyone with a login, also when access is stopped
+  if (del) {} else {
+  if (S.badnum && S.badnum === S.phone && !TEACHER) c = { p: 'fixnum' };
+  if (S.role && S.demoOver && !TEACHER) c = { p: 'demoover' };
+  if (S.role && S.other && !TEACHER) c = { p: 'elsewhere' };
+  if (S.stop && !TEACHER) c = { p: 'stopped' };
+  }
+  if (TEACHER && c.p === 'home' && S.role === 'teacher') c = { p: 'thome' };
+  if (!TEACHER && S.role === 'parent') { if (S.parOff && !del) c = { p: 'poff' }; else if (c.p === 'home') c = { p: 'phome' }; }
+  if (c.p === 'quiz' && !quiz || c.p === 'result' && !quiz?.done) { stack.pop(); return draw(true); }
+  const T = TABS(), here = ['thome', 'phome'].includes(c.p) ? 'home' : onTab() ? c.p : stack[1]?.p, tabs = !['start', 'fixnum', 'stopped', 'demoover', 'elsewhere', 'login', 'connect', 'poff', 'delme'].includes(c.p) && (onTab() || WIDE.matches && !!S.role && c.p !== 'quiz'), old = app.querySelector('main')?.scrollTop || 0;
+  app.className = tabs ? 'tabs' : '';
+  app.innerHTML = (TEACHER && S.role === 'student' ? '<button class="btn" style="flex:none;border-radius:0" data-a="asteacher">Student view. Tap to go back</button>' : '') + `<main data-p="${c.p}">${P[c.p](c)}</main>` + (tabs ? `<nav aria-label="Main" style="--n:${T.length}">${T.map(([p, n, ic]) => `<button data-a="tab" data-v="${p}" class="${ic === 'cam' ? 'mid ' : ''}${p === here ? 'on' : ''}" ${p === here ? 'aria-current="page"' : ''}>${ic === 'cam' ? `<span>${I(IC.cam, 26)}</span>${n}` : I(IC[ic], 24) + n}</button>`).join('')}</nav>` : '');
+  if (!scroll) app.querySelector('main').scrollTop = old;
+}
+const val = n => (document.querySelector(`[name="${n}"]`)?.value || '').trim();
+const fail = t => { const e = document.getElementById('err'); if (e) { e.textContent = t; if (t) e.scrollIntoView({ block: 'nearest' }); } };
+const keep = () => document.querySelectorAll('main [name]').forEach(e => { const n = e.name; if (n === 'pw') return; if (n[0] === 'o' && n.length === 2) (form.o = form.o || [])[+n[1]] = e.value; else form[n] = e.type === 'checkbox' ? e.checked : e.value; });
+const wait = async (b, f) => { b.disabled = true; fail(''); try { await f(); } catch (e) { b.disabled = false; fail(e.message); } };
+
+// what the student did, sent to Sir with the next update
+const act = (k, v) => { if (TEACHER || S.role !== 'student') return; S.act[k] = v; save(); Cloud.sendAct?.(); };
+// reminders are kept by Android, so they come even when the app is closed
+const noteState = () => native({ do: 'notestate' }) || 'on';
+let noted = ''; const reminders = () => { if (TEACHER) return; const ok = S.role === 'student' && S.uid && !S.stop && !S.demoOver && !S.other, o = ok ? { do: 'remind', on: true, url: S.url, key: S.key, rt: S.rt, uid: S.uid, dseen: Math.max(S.dseen, ...(Dbt.mine || []).map(d => d.aat || 0)), hseen: Math.max(S.hseen, ...Object.values(Hw.mine || {}).map(d => d.rat || 0)), cls: S.cls, bat: S.bat, v: S.content.v, live: [...upcoming().slice(0, 30).map(l => ({ id: l.id, n: l.title, t: l.t, e: liveEnd(l) })), ...myTests().filter(t => tstEnd(t) > Date.now()).slice(0, 20).map(t => ({ id: t.id, n: t.n, t: t.t, e: tstEnd(t), k: 't' }))], seen: ['live', 'lec', 'tst', 'ntc', 'nts'].flatMap(k => S.content[k]).filter(mine).map(x => x.id) } : { do: 'remind', on: false }, k = JSON.stringify(o); if (k !== noted) { noted = k; native(o); } if (ok && !S.asked) { S.asked = 1; save(); if (noteState() === 'ask') native({ do: 'noteon' }); } };
+window.onTab = t => { if (!TEACHER && S.role === 'student' && !(quiz && !quiz.done)) tab(['live', 'tests'].includes(t) ? t : 'home'); if (['notices', 'doubts', 'notes'].includes(t)) go(t); };
+let noteWas = ''; window.onNote = () => { if (S.look === 'Same as device') paint(); const n = noteState(); if (n === noteWas) return; noteWas = n; if (['home', 'profile'].includes(cur().p)) draw(); };
+const study = () => { S.days[dkey()] = 1; save(); };
+
+// ---- tests
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function startQuiz(name, qs, min) { quiz = { name, qs, i: 0, ans: {}, end: Date.now() + min * 60000 }; endTimer(); timer = setInterval(tick, 500); go('quiz'); }
+const clock = () => { const s = Math.max(0, Math.round((quiz.end - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const endTimer = () => { clearInterval(timer); timer = null; };
+function tick() { const e = document.getElementById('clock'); if (!quiz || quiz.done) return endTimer(); if (e) e.textContent = clock(); if (Date.now() >= quiz.end) { toast('Time is up'); finish(); } }
+function finish() {
+  endTimer(); const z = quiz; z.done = true; z.right = z.wrong = 0;
+  z.qs.forEach((q, i) => { if (z.ans[i] !== undefined) isOk(q, z.ans[i]) ? z.right++ : z.wrong++; });
+  z.score = z.right * 4 - z.wrong; S.attempts.push({ name: z.name, s: z.score, m: z.qs.length * 4, t: Date.now() }); S.attempts = S.attempts.slice(-60); act('q/' + (z.cq && !S.cq[z.cq] ? 'C' + z.cq : Date.now().toString(36)), { n: z.name.slice(0, 80), s: z.score, m: z.qs.length * 4, at: Date.now() }); study();
+  stack.pop(); go('result');
+}
+
+
+const A = {
+  back: () => goBack(), tab: v => tab(v), go: v => go(v), ch: v => { chv = 'Lectures'; go('chapter', { ch: v }); },
+  open: v => { if (good(v)) native({ do: 'open', url: v }); },
+  join(v) { const l = S.content.live.find(x => x.id === v); if (!l) return; if (!TEACHER && Date.now() > l.t - 12e5) act('j/' + l.id, { t: l.title.slice(0, 120), s: l.t, at: Date.now() }); A.open(l.url); },
+  lec: v => { const l = lectures().find(x => x.id === v); if (l && !S.watched[v]) act('w/' + v, { t: l.title.slice(0, 120), at: Date.now() }); S.last = v; S.watched[v] = Date.now(); study(); go('lecture', { id: v }); },
+  prof() { // reads name and mobile from the form
+    keep(); const n = val('name'), m = val('mob').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    if (!n) return fail('Enter your name'), false; if (!S.cls) return fail(form.cat ? 'Choose your ' + (form.cat === 'Academic' ? 'class' : 'exam') : 'Choose Academic or Competitive'), false; if (!/^[6-9]\d{9}$/.test(m)) return fail('Enter your 10-digit mobile number'), false;
+    form.n = n; form.m = m; return true; },
+  async joined() { Object.assign(S, { name: form.n, phone: form.m, at: S.at || Date.now(), profDirty: true }); await Cloud.profile(); S.role = 'student'; S.claim = 1; Cloud.slow = 0; cls = viewOf(S.cls); form = {}; save(); tab('home'); Cloud.pull(); },
+  savenum(v, b) { keep(); const m = val('mob').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, ''), old = S.phone; if (!/^[6-9]\d{9}$/.test(m)) return fail('Enter your 10-digit mobile number'); if (m === S.badnum) return fail('This is the same number. Enter a different one.');
+    wait(b, async () => { S.phone = m; try { await Cloud.profile(); } catch (x) { S.phone = old; save(); throw x; } S.badnum = ''; form = {}; save(); tab('home'); toast('Number saved'); Cloud.pull(); }); },
+  signup(v, b) { if (!A.prof()) return; const e = val('em'), p = document.querySelector('[name=pw]').value; if (!/^\S+@\S+\.\S+$/.test(e)) return fail('Enter your email'); if (p.length < 6) return fail('Use a password of at least 6 characters');
+    wait(b, async () => { await Cloud.enter('signUp', e, p); try { await A.joined(); } catch (x) { draw(true); fail(x.message); } }); },
+  saveprof(v, b) { if (A.prof()) wait(b, A.joined); },
+  signin(v, b) { const e = val('em'), p = document.querySelector('[name=pw]').value; if (!e || !p) return fail('Enter the email and password');
+    wait(b, async () => { await Cloud.enter('signInWithPassword', e, p); if (TEACHER) return teacherIn(); if (await Par.enter()) return;
+      const d = await Cloud.get('students/' + S.uid).catch(x => { S.uid = ''; S.rt = ''; Cloud.tok = ''; save(); throw x; });
+      stack = [{ p: 'home' }]; if (!d || !d.name) { form = {}; draw(true); return; }
+      Object.assign(S, { name: String(d.name).slice(0, 40), cls: ALLCLS.includes(d.cls) ? d.cls : '', phone: String(d.phone || ''), at: +d.at || Date.now(), role: d.phone && ALLCLS.includes(d.cls) ? 'student' : '' }); S.claim = 1; Cloud.slow = 0; cls = viewOf(S.cls); form = {}; save(); tab('home'); if (S.role) Cloud.pull(); }); },
+  noteon() { if (noteState() === 'on') return toast('Reminders are on'); native({ do: 'noteon' }); },
+  forgot(v, b) { const e = val('em'); if (!/^\S+@\S+\.\S+$/.test(e)) return fail('Enter your email first'); wait(b, async () => { await Cloud.reset(e); b.disabled = false; toast('If this email has an account, a reset link is on its way. Check spam too.'); }); },
+  logout() { if (confirm(TEACHER ? 'Log out of the admin app?' : S.role === 'parent' ? 'Log out?' : 'Log out? Your saved questions in this browser will be deleted.')) Cloud.leave(); },
+  seg(v, b) { const n = b.dataset.n; if (n === 'theme') { S.look = v; save(); paint(); } else if (n === 'big') { S.big = v === 'Big'; save(); paint(); } else if (n === 'chv') chv = v; else if (n === 'cat') { keep(); form.cat = v; if (!S.role && groupOf(S.cls) !== v) S.cls = ''; } else if (n === 'cls') { keep(); S.cls = v; cls = viewOf(v); if (S.role && !TEACHER) { S.profDirty = true; Cloud.pull(); } save(); } else if (n === 'to') { keep(); let t = form.to || []; const g = GROUPS[v] || [v]; t = v === 'Everyone' ? [] : g.every(x => t.includes(x)) ? t.filter(x => !g.includes(x)) : [...t, ...g]; form.to = [...ALLCLS.filter(x => t.includes(x)), ...batOf(t)]; if (ALLCLS.every(x => t.includes(x))) form.to = []; } else if (n === 'view') cls = v; else { keep(); form[n] = n === 'a' ? 'ABCD'.indexOf(v) : ['sc', 'nf', 'kind', 'pm', 'nk', 'cv', 'sv', 'tw', 'pv', 'qw', 'sg', 'cf', 'dv', 'qt', 'pn', 'pr', 'mk', 'msb', 'hv'].includes(n) ? v : n === 'fs' ? (form.fs === v ? '' : v) : +v; } draw(); },
+  cal(v) { const l = S.content.live.find(x => x.id === v); if (l) native({ do: 'calendar', title: 'RS AURIX: ' + l.title, text: l.url, start: l.t, end: liveEnd(l) }); },
+  daily(v) { S.daily = { [dkey()]: +v }; study(); draw(); },
+  quiz(v) { const q = shuffle(bank().filter(q => q.ch === v)).slice(0, 25); startQuiz(v, q, Math.max(5, q.length * 2)); },
+  mix() { startQuiz('Mixed test, ' + S.cls, shuffle(poolOf(S.cls)).slice(0, 12), 20); },
+  ans(v) { if (quiz.qs[quiz.i].num) { /\d/.test(v) ? quiz.ans[quiz.i] = v : delete quiz.ans[quiz.i]; return; } quiz.ans[quiz.i] === +v ? delete quiz.ans[quiz.i] : quiz.ans[quiz.i] = +v; draw(); },
+  prev() { if (quiz.i) quiz.i--; draw(true); }, nextq() { quiz.i++; draw(true); }, quit: () => goBack(),
+  submit() { const left = quiz.qs.length - Object.keys(quiz.ans).length; if (left && !confirm(left + (left === 1 ? ' question is' : ' questions are') + ' not answered. Submit anyway?')) return; finish(); },
+  star(v) { S.saved = S.saved.includes(v) ? S.saved.filter(x => x !== v) : [...S.saved, v]; save(); draw(); },
+  doubt(v) { const p = S.content.phone; if (!p) return toast('Sir has not added a number for doubts yet'); native({ do: 'open', url: 'https://wa.me/' + p + '?text=' + encodeURIComponent('Hello Sir, I have a doubt' + (v ? ' in "' + v + '"' : '') + ': ') }); },
+  paste() { const t = native({ do: 'paste' }); if (!t) return toast('Nothing copied. Copy the message from WhatsApp first.'); if (importText(t)) A.connected(); },
+  addcode() { if (importText(document.getElementById('code').value)) A.connected(); },
+  connected() { if (S.role) return tab('home'); if (TEACHER) { stack = [{ p: 'home' }]; go('login'); } else { draw(true); toast('Connected. Now create your account.'); } },
+  refresh() { if (TEACHER) return toast('This is only the student view'); toast('Checking for new classes'); Cloud.pull(true); },
+  fch: v => go('fch', { ch: v }),
+  calcok() { const n = k => /^\d+$/.test(val(k)) ? +val(k) : NaN, c = n('cr'), w = val('wr') === '' ? 0 : n('wr'), t = n('tq'); if (isNaN(c) || isNaN(w) || isNaN(t) || !t) return fail('Enter whole numbers'); if (c + w > t) return fail('Correct and wrong together are more than the total'); fail(''); document.getElementById('cres').innerHTML = `<section class="gold"><div style="font-size:44px;line-height:48px;font-weight:700">${c * 4 - w}/${t * 4}</div><div>${t - c - w} not attempted${c + w ? ', accuracy ' + Math.round(c / (c + w) * 100) + '%' : ''}</div></section>`; },
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v, b); });
+document.addEventListener('change', e => { if (e.target.id === 'eye') document.querySelector('[name=pw]').type = e.target.checked ? 'text' : 'password'; });
+document.addEventListener('input', e => { if (e.target.id === 'find') document.getElementById('chl').innerHTML = chl(e.target.value.trim()); });
+window.goBack = goBack;
+window.onShared = t => {
+  if (/RSAURIX:/.test(t)) { if (importText(t)) A.connected(); return; }
+  if (TEACHER) shareLink(t); else toast('Nothing to add from this message');
+};
+setInterval(() => { if (['home'].includes(cur().p) && S.role && document.activeElement === document.body) draw(); }, 60000);
+if (!S.v3) { // from version 2: students now need an account
+  if (!TEACHER) { const o = S; S = Object.assign(fresh(), { name: o.role === 'teacher' ? '' : o.name, cls: o.cls, watched: o.watched, attempts: o.attempts, days: o.days, daily: o.daily, saved: o.saved, last: o.last }); }
+  S.v3 = 1; save();
+}
+if (!TEACHER && S.role && !S.phone) S.role = ''; // a mobile number is needed since 3.2: ask for it once
+if (CLOUD.url) { S.url = CLOUD.url; S.key = CLOUD.key; }
+</script>
+<script src="extra.js"></script>
+<script src="learn.js"></script>
+<script src="plus.js"></script>
+<script src="exam.js"></script>
+<script src="web1.js"></script>
+<script>paint(); draw(true); Splash.play(); Cloud.start();</script>
+</body>
+</html>
