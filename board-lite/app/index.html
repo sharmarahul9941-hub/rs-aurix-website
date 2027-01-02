@@ -92,6 +92,12 @@ body.box #tbox{transform:none}
 .tile.on i{box-shadow:0 0 0 3px var(--acc),0 2px 6px #000a}
 #pdraw{position:fixed;right:0;top:0;bottom:0;width:236px;background:#181818;color:#fff;z-index:12;transform:translateX(102%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-4px 0 24px #0007}
 body.pgs #pdraw{transform:none}
+/* swapped sides: each panel opens on the side where its button is */
+body.swapb #tbox{left:auto;right:0;transform:translateX(102%);box-shadow:-4px 0 24px #0007}body.swapb.box #tbox{transform:none}
+body.swapb #pdraw{right:auto;left:0;transform:translateX(-102%);box-shadow:4px 0 24px #0007}body.swapb.pgs #pdraw{transform:none}
+body.swapb #etl{left:auto;right:0;border-radius:10px 0 0 10px}body.swapb #etl svg{transform:scaleX(-1)}body.swapb.box #etl{left:auto!important;right:min(calc(340px * var(--u)),86vw)!important}body.swapb.box #etl svg{transform:none}
+body.swapb #etr{right:auto;left:0;border-radius:0 10px 10px 0}body.swapb #etr svg{transform:scaleX(-1)}body.swapb.pgs #etr{right:auto;left:236px}body.swapb.pgs #etr svg{transform:none}
+body.swapping #tbox,body.swapping #pdraw,body.swapping .edge{transition:none!important}
 #pdraw h2{margin:0;padding:16px;font-size:16px;font-weight:600;text-align:center;background:linear-gradient(#2a2a2a,#151515)}
 #plist{overflow-y:auto;flex:1;padding:12px;display:flex;flex-direction:column;gap:12px}
 .th{position:relative;display:block;width:100%;border-radius:4px;box-shadow:0 0 0 2px #444}
@@ -127,6 +133,7 @@ body.pgsel .th b.ck{display:block}
 #bl{left:0;border-top-left-radius:0}#tabs{display:none!important}body:not(.math) #neqb{display:none}
 #bc{left:50%;transform:translateX(-50%)}
 #br{right:0;border-top-right-radius:0}
+body.swapb #bl{left:auto;right:0;border-top-left-radius:14px;border-top-right-radius:0;flex-direction:row-reverse}body.swapb #br{right:auto;left:0;border-top-right-radius:14px;border-top-left-radius:0}body.swapb #bscroll svg{transform:scaleX(-1)}
 #penx{grid-column:1/-1}#penx:empty{display:none}#penx .pxs{display:flex;align-items:center;gap:8px;margin:6px 4px}#penx .pxs b{font:600 12px Poppins,sans-serif;min-width:118px}#penx .pxs input{flex:1}#penx .pxs span{min-width:26px;text-align:right;font:600 12px Poppins,sans-serif}#pxprev{width:100%;height:48px;background:#f4f6f8;border-radius:10px}
 .tb{width:56px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:linear-gradient(#fff,#e4e4e4);box-shadow:0 1px 0 #fff inset,0 0 0 1px #c9c9c9;transition:transform .15s;position:relative;flex:none}
 .tb svg{width:34px;height:34px}
@@ -146,7 +153,7 @@ body.clean #cleanx{display:flex}
 @media(max-width:600px){#bc{left:0;right:0;border-radius:14px 14px 0 0;justify-content:flex-start;padding-top:16px}#bl .hs,#br .hs{display:none}.tb{width:46px}}
 </style>
 <div class="bar" id="bl">
-  <button class="tb flat hs" id="bscroll" aria-label="Menu"><svg viewBox="0 0 24 24" class="ln" style="color:#999"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <button class="tb flat" id="bscroll" aria-label="Swap toolbars" title="Swap left and right toolbars"><svg viewBox="0 0 24 24" class="ln" style="color:#999"><path d="M15 4l-8 8 8 8"/></svg></button>
   <button class="tb" id="bmenu" data-pop title="Main menu"><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="4" rx="2" fill="#2b2b2b"/><rect x="5" y="14" width="22" height="4" rx="2" fill="#2b2b2b"/><rect x="5" y="21" width="22" height="4" rx="2" fill="#2b2b2b"/><circle cx="24" cy="9" r="2" fill="#6fd13a"/><circle cx="24" cy="16" r="2" fill="#6fd13a"/><circle cx="24" cy="23" r="2" fill="#6fd13a"/></svg></button>
   <button class="tb" id="bmode" title="AURIX Notes" aria-label="Open AURIX Notes"><svg viewBox="0 0 32 32"><rect x="7" y="3" width="20" height="26" rx="2.5" fill="#fff" stroke="#2d6cc0" stroke-width="2"/><rect x="4" y="3" width="6.5" height="26" rx="2" fill="#2d6cc0"/><path d="M14 10h9M14 15h9M14 20h5" stroke="#2d6cc0" stroke-width="1.8" stroke-linecap="round"/><path d="M19.5 28l1-4.2 7.2-7.2 3.2 3.2-7.2 7.2z" fill="#f4c542" stroke="#5d4037" stroke-width="1"/></svg></button>
   <button class="tb" id="bbox" title="Treasure box"><svg viewBox="0 0 32 32"><defs><linearGradient id="tbxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a52"/><stop offset="1" stop-color="#d9480f"/></linearGradient><linearGradient id="tbxl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc08f"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><path d="M11.5 9V6.6c0-.9.7-1.6 1.6-1.6h5.8c.9 0 1.6.7 1.6 1.6V9" fill="none" stroke="#37474f" stroke-width="2.4" stroke-linecap="round"/><rect x="2.5" y="9" width="27" height="19" rx="3.2" fill="url(#tbxg)"/><rect x="2.5" y="9" width="27" height="7" rx="3.2" fill="url(#tbxl)"/><rect x="2.5" y="15.2" width="27" height="1.6" fill="#a8380b"/><rect x="13" y="13" width="6" height="6" rx="1.4" fill="#ffd54f" stroke="#7a2e0a" stroke-width="1"/><circle cx="16" cy="16.6" r="1" fill="#7a2e0a"/><path d="M6 24h3M23 24h3" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -685,6 +692,7 @@ body.nmode{background:#eef1f4!important}
     <li>Tap <b>Pen</b> again to open pen settings: Pencil, Pen, Marker, Brush, Calligraphy, Highlighter, Laser.</li>
     <li>The <b>Treasure box</b> (left edge) holds Insert table, Page style, Calculator, Ruler, Clock, Timer, Calendar, Spotlight, Mask and Magnifier.</li>
     <li><b>Maths tools</b> (Settings): switch on for Equation, Draw function, Compass, Set squares, Protractor and more shapes.</li>
+    <li><b>Arrow</b> beside the menu: the menu and the page buttons change sides. Tap it again to put them back.</li>
     <li><b>Share</b> button: sends the board as a PDF to WhatsApp, Telegram or mail.</li>
     <li>Draw along the <b>edge</b> of a ruler or set square for a straight line. Rotate with ⟳, close with ✕.</li>
     <li><b>Compass:</b> drag the tip to set the radius, then turn ⟳ to draw.</li>
@@ -1852,10 +1860,11 @@ function newBoard(){ask('Start a new board?','All current pages will be removed.
 /* settings */
 const sbgFill=()=>{$('s_bg').innerHTML=[...BGO,...Object.keys(BGN).filter(k=>!BGO.includes(k))].filter(k=>mOK(MBG,k)||S.bg===k).map(k=>`<option value="${k}">${BGN[k]}</option>`).join('')};sbgFill();
 function applyUI(){document.documentElement.style.setProperty('--u',S.ui||1);requestAnimationFrame(layoutBars)}
-function layoutBars(){const u=S.ui||1,bc=$('bc'),bl=$('bl'),br=$('br');document.body.classList.remove('stack');
+function layoutBars(){const u=S.ui||1,bc=$('bc'),bl=$('bl'),br=$('br');document.body.classList.remove('stack');bl.style.transform=br.style.transform='';
+ {const a=bl.getBoundingClientRect().width,b=br.getBoundingClientRect().width,k=(innerWidth-8)/(a+b);if(k<1){const sw=document.body.classList.contains('swapb');bl.style.transformOrigin=sw?'right bottom':'left bottom';br.style.transformOrigin=sw?'left bottom':'right bottom';bl.style.transform=br.style.transform=`scale(${k})`}}
  Object.assign(bc.style,{transform:'none',left:'0px',right:'auto',bottom:'0px',maxWidth:'none',overflow:'visible',transformOrigin:'left bottom'});
  const vw=innerWidth,lw=bl.getBoundingClientRect().width,rw=br.getBoundingClientRect().width,nat=bc.scrollWidth*u,avail=vw-lw-rw-16,s1=Math.min(1,avail/nat);
- if(s1>=.6){bc.style.left=(lw+8+(avail-nat*s1)/2)/u+'px';bc.style.transform=`scale(${s1})`}
+ if(s1>=.6){bc.style.left=((document.body.classList.contains('swapb')?rw:lw)+8+(avail-nat*s1)/2)/u+'px';bc.style.transform=`scale(${s1})`}
  else{document.body.classList.add('stack');const s2=Math.min(1,(vw-12)/nat);bc.style.left=((vw-nat*s2)/2)/u+'px';bc.style.transform=`scale(${s2})`;bc.style.bottom=(Math.max(bl.getBoundingClientRect().height,br.getBoundingClientRect().height)+6)/u+'px'}}
 setTimeout(layoutBars,300);setTimeout(layoutBars,1500);if(screen.orientation)screen.orientation.addEventListener('change',()=>setTimeout(layoutBars,200));
 window.addEventListener('resize',()=>requestAnimationFrame(layoutBars));
@@ -1909,7 +1918,8 @@ $('msub').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!
  ({new:newBoard,open:()=>{$('otext').value='';$('oerr').textContent='';open('odlg')},save:()=>{save(true);bBackup(true);toast(N.col?'Saved — and syncing to your other devices':'Saved on this device')},backups:openBackups,saveas:saveAs,
   i_pdf:()=>pick('pdf'),i_ppt:()=>pick('ppt'),i_img:()=>pick('img'),i_jpg:()=>pick('jpg'),i_png:()=>pick('png'),i_ax:()=>pick('ax'),m_cam:()=>camOpen(),m_present:()=>setTeach(false),m_teach:()=>setTeach(true),m_board:()=>setMode('board'),m_notes:()=>setMode('notes'),m_screen:()=>{(typeof APK!=='undefined'&&APK&&typeof startOverlay==='function')?startOverlay(true):deskMode()},
   e_share:()=>shareBoard(),e_pdf:exportPDF,e_ax:axExport,e_ppt:exportPPT,e_jpg:()=>exportImg('jpg'),e_png:()=>exportImg('png')})[b.dataset.f]()});
-$('bscroll').onclick=()=>openMenu('file');$('bshare').onclick=()=>shareBoard();
+function barSide(){document.body.classList.toggle('swapb',!!S.swapb)}barSide();
+$('bscroll').onclick=()=>{S.swapb=!S.swapb;saveSet();document.body.classList.add('swapping');barSide();layoutBars();closePops();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('swapping')))};$('bshare').onclick=()=>shareBoard();
 
 /* ---------- export files ---------- */
 let dlP=null;
@@ -2218,7 +2228,7 @@ function dragBy(h,el,onmove){h.addEventListener('pointerdown',e=>{if(e.target.cl
 function widget(kind,html,w,onClose){const ex=wl.querySelector('.wd-'+kind);if(ex&&['clock','timer','calc','cal'].includes(kind)){ex.querySelector('.x').click();return null}
  const el=document.createElement('div');el.className='wd wd-'+kind;
  el.innerHTML=`<div class="wh"><button class="wb mv" title="Move" aria-label="Move"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button><button class="wb x" title="Close" aria-label="Close">✕</button></div><div class="wc">${html}</div>`;
- const P={clock:[.97,.05],calc:[.97,.33],timer:[.5,.04],cal:[.04,.1]}[kind]||[.5,.2],same=wl.querySelectorAll('.wd-'+kind).length*36;wl.appendChild(el);const ww=el.offsetWidth||w,hh=el.offsetHeight||200;const lo=document.body.classList.contains('box')&&innerWidth>760?350:8;el.style.left=Math.max(lo,Math.min(innerWidth-ww-8,P[0]*innerWidth-P[0]*ww)+same)+'px';el.style.top=Math.max(8,Math.min(innerHeight-hh-70,P[1]*innerHeight)+same)+'px';
+ const P={clock:[.97,.05],calc:[.97,.33],timer:[.5,.04],cal:[.04,.1]}[kind]||[.5,.2],same=wl.querySelectorAll('.wd-'+kind).length*36;wl.appendChild(el);const ww=el.offsetWidth||w,hh=el.offsetHeight||200;const bo=document.body.classList.contains('box')&&innerWidth>760,sw=document.body.classList.contains('swapb'),lo=bo&&!sw?350:8;el.style.left=Math.max(lo,Math.min(innerWidth-ww-(bo&&sw?350:8),P[0]*innerWidth-P[0]*ww)+same)+'px';el.style.top=Math.max(8,Math.min(innerHeight-hh-70,P[1]*innerHeight)+same)+'px';
  dragBy(el.querySelector('.mv'),el);
  el.querySelector('.x').onclick=()=>{el.remove();onClose&&onClose()};
  return el}
@@ -3729,19 +3739,19 @@ async function brgWait(my){const end=Date.now()+180000;
   await new Promise(z=>setTimeout(z,600))}
  if(my===BRG.n&&!BRG.on)brgSay('The webcam did not connect. Tap Wired camera to try again.')}
 const BRGNO='Chrome is not allowed to reach the app. Tap the sign near the address of this page, open Permissions, allow Apps on device, then tap Wired camera.';
-function brgRun(){devStop();brgStop(true);const my=++BRG.n,cv=document.createElement('canvas'),x=cv.getContext('2d');let seq=0,bad=0,first=true,cnt=0,t0=performance.now(),still=Date.now(),ask=null,tr=null;BRG.on=true;try{delete localStorage.aurixUsbWait}catch(e){}
+function brgRun(){devStop();brgStop(true);const my=++BRG.n,cv=document.createElement('canvas'),x=cv.getContext('2d');let seq=0,bad=0,first=true,cnt=0,t0=performance.now(),still=Date.now(),ask=null,tr=null,shown=null;BRG.on=true;try{delete localStorage.aurixUsbWait}catch(e){}
  (async()=>{while(BRG.on&&my===BRG.n){
   if(document.hidden){try{if(Date.now()-still>30000){still=Date.now();await brgState(3000)}}catch(e){}await new Promise(z=>setTimeout(z,500));continue}
   try{const q=await(ask||brgGet('/frame?after='+seq,4000));ask=null;if(my!==BRG.n)return;
    if(q.status===200){const sq=+q.headers.get('X-Frame')||seq+1,b=await q.blob();seq=sq;if(my!==BRG.n)return;
     /* the next picture is already on its way while this one is drawn; never more than one, so the video does not fall behind */
     ask=brgGet('/frame?after='+seq,4000);ask.catch(()=>{});
-    const bm=await createImageBitmap(b);if(my!==BRG.n)return;if(cv.width!==bm.width||cv.height!==bm.height){cv.width=bm.width;cv.height=bm.height}x.drawImage(bm,0,0);bm.close();CAMX.fresh=true;bad=0;still=Date.now();cnt++;
+    const bm=await createImageBitmap(b);await shown;if(my!==BRG.n)return;if(cv.width!==bm.width||cv.height!==bm.height){cv.width=bm.width;cv.height=bm.height}x.drawImage(bm,0,0);bm.close();CAMX.fresh=true;bad=0;still=Date.now();cnt++;
     if(first){first=false;BRG.cv=cv;RS.brg=1;if(!RS.show)RS.show='always';RS.cmin=false;rsSave();$('devsel').hidden=true;const st=cv.captureStream(0);tr=st.getVideoTracks()[0];camSet(st,'brg')}
     if(tr&&tr.requestFrame&&$('camdlg').classList.contains('on'))tr.requestFrame();
     const d=performance.now()-t0;if(d>1000){brgSay('✓ USB webcam is on • '+cv.width+'×'+cv.height+' • '+Math.round(cnt*1000/d)+' fps');cnt=0;t0=performance.now()}
-    /* let the screen draw this one first */
-    await new Promise(z=>{const t=setTimeout(z,400);requestAnimationFrame(()=>{clearTimeout(t);z()})})}
+    /* the screen draws this one before the next is put in */
+    shown=new Promise(z=>{const t=setTimeout(z,400);requestAnimationFrame(()=>{clearTimeout(t);z()})})}
    else if(q.status===204){if(Date.now()-still>3000){const j=await brgState(1500);if(j.state==='error'||j.state==='idle')return brgLost(brgErr[j.err]);still=Date.now()}}
    else return brgLost()}
   catch(e){ask=null;if(my!==BRG.n)return;if(++bad>8)return brgLost();await new Promise(z=>setTimeout(z,300))}}})()}
