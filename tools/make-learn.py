@@ -14,8 +14,10 @@ def edit(f,L):
         if s.count(a)!=n:sys.exit(f'{f}: found {s.count(a)} times, not {n}: {a[:90]}')
         s=s.replace(a,b)
     p.write_text(s)
-gone='\n'.join(f'<script src="{n}.js"></script>' for n in ('teacher','institute','coach','desk','mock','golive','site','bell'))
+gone='\n'.join(f'<script src="{n}.js"></script>' for n in ('teacher','institute','coach','desk','mock','golive','site','bell','chap'))
 Y='&origin=https://app.rsaurix.local'
+import re;p=out/'index.html';s,n=re.subn(r'RS AURIX, version [\d.]+<br>','RS AURIX<br>',p.read_text());p.write_text(s)
+if n!=1:sys.exit('version line changed')
 edit('index.html',[('<title>RS AURIX</title>','<title>RS AURIX: student login</title>\n<meta name="description" content="Log in to RS AURIX to watch your batch lectures, read notes, take tests and ask doubts on a computer, iPhone or iPad."><meta name="theme-color" content="#F7F3E9"><link rel="icon" href="../rs-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RS AURIX">'),
  ('</style>\n</head>','</style>\n<link rel="stylesheet" href="web.css">\n</head>'),
  ('<script src="flavor.js">','<script src="web0.js"></script><script src="flavor.js">'),(gone,'<script src="web1.js"></script>'),
@@ -23,7 +25,7 @@ edit('index.html',[('<title>RS AURIX</title>','<title>RS AURIX: student login</t
  ("'delme'].includes(c.p) && onTab()","'delme'].includes(c.p) && (onTab() || WIDE.matches && !!S.role && c.p !== 'quiz')"),("here = ['thome', 'phome'].includes(c.p) ? 'home' : c.p,","here = ['thome', 'phome'].includes(c.p) ? 'home' : onTab() ? c.p : stack[1]?.p,"),
  (Y,"&origin=${location.origin}"),("'Same as phone'","'Same as device'",3),("Phone storage is full. This was not saved.","Storage of this browser is full. This was not saved."),
  ("${TEACHER ? '' : li('Class reminders', noteState() === 'on' ? 'On' : 'Off. Tap to turn on', 'noteon')}",''),
- ('JEE Mathematics with Rahul Sir','Learn with Rahul Sir'),('RS AURIX, version 5.2.11<br>','RS AURIX<br>'),
+ ('JEE Mathematics with Rahul Sir','Learn with Rahul Sir'),
  ('Your saved questions and results on this phone will be deleted.','Your saved questions in this browser will be deleted.')])
 edit('plus.js',[(Y,"&origin=${location.origin}"),("from the RS AURIX app.</p>","on RS AURIX.</p>")])
 edit('extra.js',[('Your account is open on another phone','Your account is open on another device'),('One account works on one phone at a time. If you use it here, it closes on the other phone.','One account works on one device at a time. If you use it here, it closes on the other one. You can switch any time.'),('Use on this phone','Use on this device'),('Check the time on your phone.','Check the time on your device.')])

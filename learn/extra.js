@@ -68,6 +68,11 @@ Object.assign(A, {
 });
 { const ans = A.ans; A.ans = v => { ans(v); if (quiz.tid) { const s = S.tsub[quiz.tid]; s.ans = quiz.ans; s.sent = 0; save(); Tst.soon(quiz.tid); } }; }
 { const end = finish; finish = () => { if (!quiz.tid) return end(); endTimer(); const id = quiz.tid, s = S.tsub[id]; s.f = 1; s.sent = 0; quiz = null; study(); stack = [{ p: 'home' }, { p: 'tests' }]; draw(true); toast('Test submitted'); clearTimeout(Tst.t); Tst.send(id); }; }
+// A test begun on another phone or on the website goes on from the answers that were already sent. They are never replaced by an empty sheet.
+Tst.take = async t => { const x = await Cloud.get('ta/' + t.id + '/' + S.uid); if (!x) return null; const ans = {}; String(x.a || '').split(',').forEach((v, i) => { if (v !== '') ans[i] = v; }); return S.tsub[t.id] = { ...S.tsub[t.id], ans, n: t.c, sent: 1, ...(x.f ? { f: 1 } : {}) }; };
+{ const s = A.tstart, fit = y => y.q?.forEach((q, i) => { if (!q.num && y.ans[i] !== undefined) y.ans[i] = +y.ans[i]; }); A.tstart = async (id, b) => { const t = S.content.tst.find(x => x.id === id), m = S.tsub[id];
+    if (!TEACHER && t && tstOpen(t) && !m?.f && (!m || m.sent)) { b.disabled = true; try { const y = await Tst.take(t); if (y) { fit(y); save(); if (y.f) { draw(); return toast('You have already submitted this test'); } } } catch (e) { b.disabled = false; return toast(e.net ? 'No internet connection' : 'The test could not open. Try again.'); } }
+    await s(id, b); const y = S.tsub[id]; if (quiz?.tid === id && y) { fit(y); quiz.ans = y.ans; draw(); } }; }
 let DEV = ''; try { DEV = localStorage.rsdev = localStorage.rsdev || uid() + uid(); } catch (e) {}
 Object.assign(Cloud, {
   slow: 0,
