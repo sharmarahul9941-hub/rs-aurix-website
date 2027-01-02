@@ -1,7 +1,7 @@
 # Videos on the website. One video in each line:
 # YouTube link | Title | Length
 # To add a video, write a new line. To remove one, delete its line.
-# If videos are set in the Teacher app (More, Website), those are shown and this file is not used.
+# If videos are set in the Admin app (More, Website), those are shown and this file is not used.
 # The picture comes from YouTube by itself. Lines that start with # are not shown.
 
 https://www.youtube.com/watch?v=BLvEXwCBDuQ | Algebraic inequalities in one shot | 1 hr 27 min

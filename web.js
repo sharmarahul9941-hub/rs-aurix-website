@@ -1,4 +1,4 @@
-// What Rahul Sir changes in the Teacher app (More, Website) is kept in Firebase and put into the page here.
+// What Rahul Sir changes in the Admin app (More, Website) is kept in Firebase and put into the page here.
 // The page already holds the original text, so it is complete even when Firebase cannot be reached.
 {
 let first=true;
@@ -6,14 +6,14 @@ const PAGE=document.currentScript?.dataset.page||'home',HOME=PAGE==='home';
 const DB='https://rs-aurix-default-rtdb.asia-southeast1.firebasedatabase.app/rsaurix/web/',
 q=(s,r=document)=>r.querySelector(s),Q=(s,r=document)=>[...r.querySelectorAll(s)],
 ok=u=>/^https:\/\/[^\s"'<>]+$/i.test(u||''),arr=x=>Array.isArray(x)?x:[],
-// the first wording of the page: the Teacher app may still send it along with a real change, so it never replaces the new text
+// the first wording of the page: the Admin app may still send it along with a real change, so it never replaces the new text
 OLD=new Set(["Learn maths live, practise it daily", "Classes, recorded lectures, tests and doubts with Rahul Sir, all inside one app.", "Mentor of JEE Advanced AIR 2784 and NDA AIR 5", "Author of Fundamental Book on Basic Mathematics and founder of RS AURIX. He takes the live classes himself.", "Author of Fundamental Book on Basic Mathematics. He takes the live classes himself.", "Mathematics Faculty at Physics Wallah (PW)", "5+ years of teaching experience, JEE and NDA", "Concepts first, with clear handwritten notes", "Founder of RS AURIX and AURIX Projects", "From his classroom teaching at coaching institutes, not from RS AURIX batches. RS AURIX is his own platform and is not a part of PW.", "School maths", "JEE maths", "How do I get the app?", "Is there an app for iPhone?", "What if I miss a live class?", "How do I ask a doubt?", "Can my parents follow my progress?"]),old=(L,f)=>arr(L).every(x=>first&&OLD.has(f(x))),
 txt=(e,t)=>{if(e&&typeof t==='string'&&t.trim()&&!(first&&OLD.has(t.trim())))e.textContent=t},
 // a link or button keeps its icon, only the words change
 lab=(e,t)=>{if(!e||typeof t!=='string'||!t.trim())return;for(const n of[...e.childNodes])if(n.nodeType===3)n.remove();e.append(t)},
 // makes as many rows as the list has, each one a copy of an old row
 rows=(box,L,fill)=>{const o=[...box.children];if(!o.length||!L.length)return;box.replaceChildren(...L.map((x,i)=>{const c=o[i%o.length].cloneNode(true);fill(c,x,i);return c}))};
-// ---- any words and pictures of any page. The Teacher app reads the page in the same way (site.js, WSKIP and wnodes), so keep both alike
+// ---- any words and pictures of any page. The Admin app reads the page in the same way (site.js, WSKIP and wnodes), so keep both alike
 const SKIP='script,style,svg,noscript,select,#note,#soc,a[href^="mailto:"]'+(HOME?',.hero h1,.hero h1+p,#teacher .txt .big,#teacher .txt .big+p,#teacher .txt ul,.rh,.won,.src,#book h2,#book .sub,#book .cov,#book ul,.cat,#vids,.tools .tool h3,.tools .tool p,.faq':''),
 words=s=>s.trim().replace(/\s+/g,' '),
 fold=e=>{while(e&&e!==document.body&&!/^(SECTION|MAIN|HEADER|FOOTER|DIALOG|FORM|LABEL|BUTTON)$/.test(e.tagName)&&!e.textContent.trim()&&!e.querySelector('img')){e.hidden=true;e=e.parentElement}},
@@ -36,7 +36,7 @@ const show=w=>{if(w.col)paint(w.col);alltext(w.tx?.[PAGE]);if(w.ln)for(const a o
 const contact=c=>{if(!c)return;if(/^\S+@\S+\.\S+$/.test(c.em||''))for(const a of Q('a[href^="mailto:"]')){const o=a.textContent.includes('@');a.href='mailto:'+c.em+(a.href.includes('?')?a.href.slice(a.href.indexOf('?')):'');if(o)lab(a,(q('svg',a)?' ':'')+c.em)}
   if(ok(c.yt))for(const a of Q('a[href^="https://www.youtube.com/@"]'))a.href=c.yt+(a.closest('.more')&&/\/@[\w.-]+$/.test(c.yt)?'?sub_confirmation=1':'');
   q('#soc')?.replaceChildren(...[['tg','Telegram'],['ig','Instagram']].filter(x=>ok(c[x[0]])).map(([k,t])=>{const a=document.createElement('a');a.href=c[k];a.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-'+k+'"/></svg>';a.append(t);return a}))};
-const home=w=>{first=!(w.v>=2); // from Teacher app 5.2.7 the forms hold the text of today, so everything saved is meant
+const home=w=>{first=!(w.v>=2); // from Admin app 5.2.7 the forms hold the text of today, so everything saved is meant
  const n=w.note,bar=q('#note');if(n&&n.on&&n.t){bar.hidden=false;const a=q('a',bar);a.textContent=n.t;ok(n.u)||/^#[a-z]+$/.test(n.u||'')?a.href=n.u:a.removeAttribute('href')}else bar.hidden=true;
  if(w.hero){txt(q('.hero h1'),w.hero.h);txt(q('.hero h1+p'),w.hero.p)}
  if(w.me){const t=q('#teacher .txt');txt(q('.big',t),w.me.big);txt(q('.big+p',t),w.me.p);if(!old(w.me.li,x=>x))rows(q('ul',t),arr(w.me.li),(c,x)=>c.textContent=x)}
