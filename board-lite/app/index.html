@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>AURIX Board Lite</title>
-<meta name="claude:search" content="A light teaching whiteboard and note-taking app for every subject, with an equation editor, a library of 2D shapes and 3D solids, lasso selection and rotation, partial erasing, palm rejection, automatic on-device backups (no cloud, no Google Drive), switched from Menu → Mode. Board mode is laid out like smart-board software such as Note 3, with a lime board, clock, main menu, treasure box of maths tools, pens, import and export of PDF, PPT and images, and a screen-writing brush mode. Notes mode is a notebook library with folders, coloured covers and search, and A4 or endless pages with handwriting, typed text, photos, PDF, PPT and image import, and PDF export.">
+<meta name="claude:search" content="A light teaching whiteboard for every subject, with an equation editor, a library of 2D shapes and 3D solids, lasso selection and rotation, partial erasing, palm rejection, automatic on-device backups (no cloud, no Google Drive), switched from Menu → Mode. Board mode is laid out like smart-board software such as Note 3, with a lime board, clock, main menu, treasure box of maths tools, pens, import and export of PDF, PPT and images, and a screen-writing brush mode. Notes mode is a notebook library with folders, coloured covers and search, and A4 or endless pages with handwriting, typed text, photos, PDF, PPT and image import, and PDF export.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","shortcuts"]}</script>
 <link rel="icon" href="../icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Board Lite"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0B1D4A"><link rel="canonical" href="https://rsaurix.live/board-lite/"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -131,6 +131,8 @@ body.pgsel .th b.ck{display:block}
 <style>
 .bar{position:fixed;bottom:0;z-index:10;display:flex;align-items:flex-end;gap:3px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(#fbfbfb,#d8d8d8);border-radius:14px 14px 0 0;box-shadow:0 -1px 0 #fff inset,0 -2px 14px #0003}
 #bl{left:0;border-top-left-radius:0}#tabs{display:none!important}body:not(.math) #neqb{display:none}
+/* Notes is not part of the web version; it stays only for people who already have notebooks here */
+body:not(.hasnotes) #bmode,body:not(.hasnotes) [data-f=m_notes]{display:none!important}
 #bc{left:50%;transform:translateX(-50%)}
 #br{right:0;border-top-right-radius:0}
 body.swapb #bl{left:auto;right:0;border-top-left-radius:14px;border-top-right-radius:0;flex-direction:row-reverse}body.swapb #br{right:auto;left:0;border-top-right-radius:14px;border-top-left-radius:0}body.swapb #bscroll svg{transform:scaleX(-1)}
@@ -414,7 +416,7 @@ body.ovl.pass #ocv{box-shadow:none}
 <div class="row" style="margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn pr" id="tbok">Insert</button></div></div></div>
 <div class="ov" id="camdlg"><div class="dl"><h2>Webcam setup</h2>
 <div id="devp" hidden><p style="margin:0 0 8px">Show yourself on the board with the camera of this device, or with a USB webcam.</p>
-<div class="cgr"><select id="devsel" aria-label="Camera" style="flex:1;min-height:44px" hidden></select><button class="btn pr" id="devgo">Start camera</button><button class="btn" id="devwired">Wired camera</button><button class="btn" id="devstop" hidden>Stop</button></div><p id="devst" class="gph" role="status"></p><a class="btn pr" id="devget" href="../#usb-webcam" style="display:none;align-items:center;text-decoration:none">Get the app</a></div>
+<div class="cgr"><select id="devsel" aria-label="Camera" style="flex:1;min-height:44px" hidden></select><button class="btn pr" id="devgo">Start camera</button><button class="btn" id="devwired">Wired camera</button><button class="btn" id="devstop" hidden>Stop</button></div><p id="devst" class="gph" role="status"></p><a class="btn pr" id="devget" href="mailto:mr_rahulsir@rsaurix.live?subject=AURIX%20Board%20Lite%20app" style="display:none;align-items:center;text-decoration:none">Ask for the app</a></div>
 <div class="camsrc" id="droidhd"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="3"/><circle cx="12" cy="9" r="1" fill="currentColor"/><path d="M10 18h4"/></svg></i><div><b>DroidCam</b><p class="gph">Use your phone as the camera with the DroidCam app</p></div></div>
 <div id="droidp">
 <p style="margin:0 0 8px">Open the <b>DroidCam</b> app on the phone and enter the <b>WiFi IP</b> and <b>DroidCam Port</b> it shows. The phone and tablet must be on the same Wi-Fi or hotspot.</p>
@@ -701,7 +703,7 @@ body.nmode{background:#eef1f4!important}
     <li><b>Eraser</b> (tap again for options): <b>Stroke</b>, <b>Partial</b> (rub out just a part) and <b>Selective</b> (circle an area).</li>
     <li><b>Shapes</b>: boxes, arrows, speech bubble, brackets, tick, cross and 3D solids; tick <b>Filled</b> for shaded shapes.</li>
     <li><b>Settings → Icon size</b> makes every toolbar bigger or smaller.</li>
-    <li><b>Equation editor</b> (with Maths tools on: Treasure box → Maths, or Σ in Notes): fractions, roots, integrals, limits, matrices, Greek — tap symbols or type LaTeX. Select an equation and tap <b>Edit equation</b> to change it.</li>
+    <li><b>Equation editor</b> (with Maths tools on: Treasure box → Maths): fractions, roots, integrals, limits, matrices, Greek — tap symbols or type LaTeX. Select an equation and tap <b>Edit equation</b> to change it.</li>
     <li><b>Rotate</b>: select something and drag the ⟳ handle above it (snaps to 15°).</li>
     <li><b>Palm rejection</b> (Settings): once you use a stylus, your palm and fingers no longer draw — fingers scroll instead.</li>
     <li><b>Backups</b> (Menu → File → Backups): automatic copies every 5 minutes, plus a full backup file you can download.</li>
@@ -2794,7 +2796,7 @@ function saArrange(k){const x=selCtx();if(!x)return;x.before();const arr=x.arr()
  else if(k==='fwd'){for(let i=arr.length-2;i>=0;i--)if(selS.has(arr[i])&&!selS.has(arr[i+1])){[arr[i],arr[i+1]]=[arr[i+1],arr[i]]}}
  else{for(let i=1;i<arr.length;i++)if(selS.has(arr[i])&&!selS.has(arr[i-1])&&!LK(arr[i-1])){[arr[i],arr[i-1]]=[arr[i-1],arr[i]]}}
  x.after();toast({front:'Brought to front',back:'Sent to back',fwd:'Moved forward',bwd:'Moved backward'}[k])}
-function saCopy(){const x=selCtx();if(!x)return;CLIP=JSON.stringify(x.its);pasteN=1;pasteUI();toast('Copied — tap Paste on any page (Board or Notes) to place it',3200)}
+function saCopy(){const x=selCtx();if(!x)return;CLIP=JSON.stringify(x.its);pasteN=1;pasteUI();toast('Copied — tap Paste on any page to place it',3200)}
 function pasteUI(){const v=CLIP?'':'none';if($('bpaste'))$('bpaste').style.display=v;if($('npaste'))$('npaste').style.display=v}
 function pastePrep(maxW,maxH,cx,cy){const src=JSON.parse(CLIP),B=uBox(src)||[0,0,1,1],bw=Math.max(1,B[2]-B[0]),bh=Math.max(1,B[3]-B[1]),k=Math.min(1,maxW*.9/bw,maxH*.9/bh),bx=(B[0]+B[2])/2,by=(B[1]+B[3])/2,o=24*(pasteN++%6);
  cx=Math.max(bw*k/2+8,Math.min(maxW-bw*k/2-8,cx+o));cy=Math.max(bh*k/2+8,Math.min(maxH-bh*k/2-8,cy+o));
@@ -3196,7 +3198,7 @@ document.addEventListener('keydown',e=>{if(!document.body.classList.contains('nm
 /* the on-screen keyboard only changes the height: keep the page and the open text box as they are; re-lay out when the width changes */
 let nRz=0,nRw=0;window.addEventListener('resize',()=>{if(N.nb&&document.body.classList.contains('nmode')){clearTimeout(nRz);nRz=setTimeout(()=>{if(nsc.clientWidth===nRw){nKeep();return}nLayout();nKeep()},200)}});
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(nt)setTimeout(nKeep,60)});
-try{if(localStorage.getItem(KEY+'view')==='notes')setTimeout(()=>setMode('notes'),0)}catch(e){}
+idb.all().then(a=>{if(!(a||[]).some(d=>d&&d.k==='nb'))return;document.body.classList.add('hasnotes');layoutBars();try{if(localStorage.getItem(KEY+'view')==='notes')setMode('notes')}catch(e){}}).catch(()=>{});
 
 /* ---- import into notes ---- */
 let nImpTarget='new';
@@ -3581,10 +3583,15 @@ function chroma(x,w,h){const f=RS.flt,kc=f.key==='custom'?hexRgb(f.color):KEYC[f
  const im=x.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],cb=toCb(r,g,b)-kb,cr=toCr(r,g,b)-kr,dist=Math.sqrt(cb*cb+cr*cr);
   if(dist<t){d[i+3]=0}else if(dist<t+soft){const a=(dist-t)/soft;d[i+3]=255*a;if(f.key==='green'&&g>r&&g>b)d[i+1]=Math.max(r,b);if(f.key==='blue'&&b>r&&b>g)d[i+2]=Math.max(r,g)}else{if(f.key==='green'&&g>r&&g>b&&g-Math.max(r,b)>20)d[i+1]=Math.max(r,b)+20;if(f.key==='blue'&&b>r&&b>g&&b-Math.max(r,g)>20)d[i+2]=Math.max(r,g)+20}}
  x.putImageData(im,0,0)}
+/* the picture is made as sharp as its size on the board needs: small camera, light work; big camera, up to the full picture of the webcam */
+function camNeed(){const p=$('campv');return p.hidden?0:Math.max(0,p.offsetWidth-8)*Math.min(2,devicePixelRatio||1)}
+function camWide(sw){const f=camCfg().flt,heavy=(f.mode&&f.mode!=='none')||(RS.adj||{}).sh>0;return Math.min(Math.round(sw),heavy?640:1280,Math.max(480,Math.ceil(camNeed()/160)*160))}
+/* is half the picture of a USB webcam (640×360) enough for what the board shows? */
+function camHalf(){if($('camdlg').classList.contains('on'))return false;const c=camCfg().crop,w=640*(1-c.l-c.r),h=360*(1-c.t-c.b);return Math.max(camNeed(),240)<=(RS.shape==='full'?w:Math.min(w,h))}
 /* draw the processed camera picture (crop, shape-ready, filters) into CAMX.work */
 function camProcess(){const src=camSrc();if(!RC.st||(src===camV&&(camV.readyState<2||!camV.videoWidth))){CAMX.ready=false;return false}
  const key=JSON.stringify([RS.crop,RS.flt,RS.adj,RS.shape,RS.poly,RS.mir]);if(CAMX.ready&&!CAMX.fresh&&key===CAMX.key&&!(RS.flt&&(RS.flt.mode==='blur'||RS.flt.mode==='remove')&&!CAMX.seg))return 'same';CAMX.fresh=false;CAMX.key=key;
- const {sx,sy,sw,sh}=camSrcRect(),ow=Math.min(480,Math.round(sw)),oh=Math.max(2,Math.round(ow*sh/sw)),wk=CAMX.work;if(wk.width!==ow||wk.height!==oh){wk.width=ow;wk.height=oh}
+ const {sx,sy,sw,sh}=camSrcRect(),ow=camWide(sw),oh=Math.max(2,Math.round(ow*sh/sw)),wk=CAMX.work;if(wk.width!==ow||wk.height!==oh){wk.width=ow;wk.height=oh}
  const x=wk.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.filter='none';x.clearRect(0,0,ow,oh);
  if(RS.mir){x.translate(ow,0);x.scale(-1,1)}const aj=RS.adj||{};x.filter=camAdjF(aj);x.drawImage(src,sx,sy,sw,sh,0,0,ow,oh);x.filter='none';x.setTransform(1,0,0,1,0,0);if(aj.sh>0)camSharpen(x,ow,oh,aj.sh/100);
  const f=camCfg().flt;
@@ -3599,7 +3606,7 @@ function camPaint(c,x,y,w,h){const md=RS.flt&&RS.flt.mode,see=md==='chroma'||md=
  if(!see){c.save();c.lineJoin='round';c.lineWidth=lw;c.strokeStyle='#1e88e5';const i=lw/2;camShapePath(c,x+i,y+i,w-lw,h-lw);c.stroke();c.restore()}}
 function camVfc(){if(!camV.requestVideoFrameCallback)return;const g=()=>{CAMX.fresh=true;camV.requestVideoFrameCallback(g)};camV.requestVideoFrameCallback(g)}camVfc();
 function camLoopStart(){if(CAMX.raf)return;const f=()=>{if(!camV.requestVideoFrameCallback&&camSrc()===camV)CAMX.fresh=true;CAMX.raf=0;const pv=$('campv');if(pv.hidden){return}
-  const pr=camProcess();if(pr&&!pv.hidden){const c=$('campvc'),r=pv.getBoundingClientRect(),dpr=Math.min(1.5,devicePixelRatio||1),W2=Math.round(r.width*dpr),H2=Math.round(r.height*dpr),rs=c.width!==W2||c.height!==H2;if(rs){c.width=W2;c.height=H2}if(pr==='same'&&!rs){camPlace(true);CAMX.raf=requestAnimationFrame(f);return}
+  const pr=camProcess();if(pr&&!pv.hidden){const c=$('campvc'),r=pv.getBoundingClientRect(),dpr=Math.min(r.width>900?1.5:2,devicePixelRatio||1),W2=Math.round(r.width*dpr),H2=Math.round(r.height*dpr),rs=c.width!==W2||c.height!==H2;if(rs){c.width=W2;c.height=H2}if(pr==='same'&&!rs){camPlace(true);CAMX.raf=requestAnimationFrame(f);return}
    const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W2,H2);camPaint(x,4*dpr,4*dpr,W2-8*dpr,H2-8*dpr);camPlace(true)}
   CAMX.raf=requestAnimationFrame(f)};CAMX.raf=requestAnimationFrame(f)}
 function camPlace(keep){const pv=$('campv'),fr=fitRect(),b=camCfg().cbox,a=CAMX.ready?CAMX.aspect:camAspect();let w=b.w*fr.w,h=w/a;
@@ -3742,10 +3749,10 @@ const BRGNO='Chrome is not allowed to reach the app. Tap the sign near the addre
 function brgRun(){devStop();brgStop(true);const my=++BRG.n,cv=document.createElement('canvas'),x=cv.getContext('2d');let seq=0,bad=0,first=true,cnt=0,t0=performance.now(),still=Date.now(),ask=null,tr=null,shown=null;BRG.on=true;try{delete localStorage.aurixUsbWait}catch(e){}
  (async()=>{while(BRG.on&&my===BRG.n){
   if(document.hidden){try{if(Date.now()-still>30000){still=Date.now();await brgState(3000)}}catch(e){}await new Promise(z=>setTimeout(z,500));continue}
-  try{const q=await(ask||brgGet('/frame?after='+seq,4000));ask=null;if(my!==BRG.n)return;
+  try{const q=await(ask||brgGet('/frame?after='+seq+(camHalf()?'&s=1':''),4000));ask=null;if(my!==BRG.n)return;
    if(q.status===200){const sq=+q.headers.get('X-Frame')||seq+1,b=await q.blob();seq=sq;if(my!==BRG.n)return;
     /* the next picture is already on its way while this one is drawn; never more than one, so the video does not fall behind */
-    ask=brgGet('/frame?after='+seq,4000);ask.catch(()=>{});
+    ask=brgGet('/frame?after='+seq+(camHalf()?'&s=1':''),4000);ask.catch(()=>{});
     const bm=await createImageBitmap(b);await shown;if(my!==BRG.n)return;if(cv.width!==bm.width||cv.height!==bm.height){cv.width=bm.width;cv.height=bm.height}x.drawImage(bm,0,0);bm.close();CAMX.fresh=true;bad=0;still=Date.now();cnt++;
     if(first){first=false;BRG.cv=cv;RS.brg=1;if(!RS.show)RS.show='always';RS.cmin=false;rsSave();$('devsel').hidden=true;const st=cv.captureStream(0);tr=st.getVideoTracks()[0];camSet(st,'brg')}
     if(tr&&tr.requestFrame&&$('camdlg').classList.contains('on'))tr.requestFrame();
@@ -3772,7 +3779,7 @@ if(!APK){$('devp').hidden=false;$('devwired').onclick=()=>USBAPP?brgStart():devW
  camV.setAttribute('playsinline','');camV.setAttribute('muted','');camV.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:0';document.body.append(camV);
  if(!('filter'in CanvasRenderingContext2D.prototype))document.querySelector('#camtb [data-ct=adj]').style.display='none';
  $('devgo').onclick=()=>devStart($('devsel').hidden?undefined:$('devsel').value||undefined);$('devstop').onclick=()=>{if(RC.kind==='brg'){brgStop();$('devst').textContent='Webcam is off'}else devStop()};$('devsel').onchange=e=>devStart(e.target.value);
- if(/[?&]noapp=1/.test(location.search)){history.replaceState(null,'',location.pathname);if(USBAPP)setTimeout(()=>{camOpen();brgSay('A USB webcam in Chrome needs the newest AURIX Board Lite app on this device. Install it, then tap Wired camera.');$('devget').style.display='inline-flex'},900)}
+ if(/[?&]noapp=1/.test(location.search)){history.replaceState(null,'',location.pathname);if(USBAPP)setTimeout(()=>{camOpen();brgSay('On Android, a USB webcam works in Chrome together with the AURIX Board Lite app. Write to us to get the app. The front and back camera work without it.');$('devget').style.display='inline-flex'},900)}
  /* Chrome threw this page out of memory while the app was open: pick up where it was */
  if(USBAPP&&BRG.key&&Date.now()-(+localStorage.aurixUsbWait||0)<180000&&!/[?&]noapp=1/.test(location.search))setTimeout(()=>{if(BRG.on||RC.st)return;camOpen();brgSay('Connecting to the webcam… If Chrome asks about apps on this device, tap Allow.');brgWait(++BRG.n)},900);
  else if(USBAPP&&RS.brg&&RS.show==='always')setTimeout(()=>{if(!RC.st)brgQuiet()},1500);
